@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>20 Sekunden</title>
-<meta name="claude:search" content="Ein 20-Sekunden-Timer, der den ganzen Bildschirm füllt. Antippen startet ihn, jedes weitere Antippen setzt ihn auf 20 zurück. Ein Pause-Knopf hält ihn an und lässt ihn weiterlaufen. Bei null ertönt ein Alarmton. Countdown, Intervall-Timer, Stoppuhr.">
+<title>15 Sekunden</title>
+<meta name="claude:search" content="Ein 15-Sekunden-Timer, der den ganzen Bildschirm füllt. Antippen startet ihn, jedes weitere Antippen setzt ihn auf 15 zurück. Ein Pause-Knopf hält ihn an und lässt ihn weiterlaufen. Bei null ertönt ein Alarmton. Countdown, Intervall-Timer, Stoppuhr.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box}
@@ -47,7 +47,7 @@ body{background:#0d3b3e;overflow:hidden}
 <button id="timer" class="ready" type="button">
   <span id="fill"></span>
   <span id="number">Start</span>
-  <span id="hint">20 Sekunden</span>
+  <span id="hint">15 Sekunden</span>
 </button>
 <div id="controls">
   <button id="pause" type="button" hidden>Pause</button>
@@ -60,7 +60,7 @@ body{background:#0d3b3e;overflow:hidden}
 </video>
 <script>
 {
-  const DURATION = 20; // Sekunden
+  const DURATION = 15; // Sekunden
 
   const timer = document.getElementById('timer');
   const fill = document.getElementById('fill');
@@ -159,7 +159,7 @@ body{background:#0d3b3e;overflow:hidden}
     clearInterval(interval);
     stopAlarm();
     unlockAudio();
-    setState('running', 'Antippen: zurück auf 20');
+    setState('running', `Antippen: zurück auf ${DURATION}`);
     endTime = performance.now() + ms;
     interval = setInterval(tick, 50);
     tick();
