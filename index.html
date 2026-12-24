@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>20 Sekunden</title>
-<meta name="claude:search" content="Ein 20-Sekunden-Timer, der den ganzen Bildschirm füllt. Antippen startet ihn, jedes weitere Antippen setzt ihn auf 20 zurück. Bei null ertönt ein Alarmton. Countdown, Intervall-Timer, Stoppuhr.">
+<meta name="claude:search" content="Ein 20-Sekunden-Timer, der den ganzen Bildschirm füllt. Antippen startet ihn, jedes weitere Antippen setzt ihn auf 20 zurück. Ein Pause-Knopf hält ihn an und lässt ihn weiterlaufen. Bei null ertönt ein Alarmton. Countdown, Intervall-Timer, Stoppuhr.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box}
@@ -20,7 +20,22 @@ body{background:#0d3b3e;overflow:hidden}
 #number{position:relative;font-size:min(52vw,62vh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 #hint{position:relative;font-size:clamp(20px,5vw,32px);font-weight:600;margin-top:.5em}
 .ready #number{font-size:min(28vw,40vh)}
+#controls{position:fixed;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));display:flex;gap:12px;
+  justify-content:center;padding:0 16px;pointer-events:none}
+#controls button{pointer-events:auto;flex:0 1 220px;min-height:64px;border:0;border-radius:32px;padding:0 16px;
+  background:#fff;color:#0d3b3e;font:700 20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#controls button:focus-visible{outline:4px solid #ffd84d;outline-offset:3px}
+#controls [hidden]{display:none}
+.paused #fill{background:#4b6365}
 .done,.done #fill{background:#c42b1c}
+/* Querformat am Handy: Platz für die Knöpfe lassen */
+@media(max-height:560px){
+  #timer{padding-bottom:92px}
+  #number{font-size:min(40vw,45vh)}
+  #hint{font-size:18px;margin-top:.2em}
+  #controls{bottom:16px}
+}
 @media(prefers-reduced-motion:no-preference){
   .done #number{animation:pulse .7s ease-in-out infinite alternate}
   @keyframes pulse{to{transform:scale(1.08)}}
@@ -33,6 +48,10 @@ body{background:#0d3b3e;overflow:hidden}
   <span id="number">Start</span>
   <span id="hint">20 Sekunden</span>
 </button>
+<div id="controls">
+  <button id="pause" type="button" hidden>Pause</button>
+  <button id="restart" type="button" hidden>Neu starten</button>
+</div>
 <script>
 {
   const DURATION = 20; // Sekunden
@@ -42,7 +61,11 @@ body{background:#0d3b3e;overflow:hidden}
   const number = document.getElementById('number');
   const hint = document.getElementById('hint');
 
+  const pauseButton = document.getElementById('pause');
+  const restartButton = document.getElementById('restart');
+
   let endTime = 0;
+  let remaining = 0; // Restzeit in ms während der Pause
   let interval = null;
   let audio = null;
   let alarm = [];
@@ -86,32 +109,57 @@ body{background:#0d3b3e;overflow:hidden}
     try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
   }
 
+  // state: 'ready', 'running', 'paused' oder 'done'
+  function setState(state, text) {
+    timer.className = state;
+    hint.textContent = text;
+    pauseButton.hidden = state !== 'running' && state !== 'paused';
+    pauseButton.textContent = state === 'paused' ? 'Weiter' : 'Pause';
+    restartButton.hidden = state !== 'paused';
+  }
+
   function tick() {
     const left = Math.max(0, (endTime - performance.now()) / 1000);
     number.textContent = Math.ceil(left);
     fill.style.transform = `scaleY(${left / DURATION})`;
     if (left === 0) {
       clearInterval(interval);
-      timer.className = 'done';
+      setState('done', 'Antippen für Neustart');
       fill.style.transform = '';
-      hint.textContent = 'Antippen für Neustart';
       playAlarm();
     }
   }
 
-  function start() {
+  function run(ms) {
     clearInterval(interval);
     stopAlarm();
     unlockAudio();
     keepAwake();
-    timer.className = 'running';
-    hint.textContent = 'Antippen: zurück auf 20';
-    endTime = performance.now() + DURATION * 1000;
+    setState('running', 'Antippen: zurück auf 20');
+    endTime = performance.now() + ms;
     interval = setInterval(tick, 50);
     tick();
   }
 
+  function start() {
+    run(DURATION * 1000);
+  }
+
+  function togglePause() {
+    if (timer.className === 'paused') {
+      run(remaining);
+      return;
+    }
+    tick(); // falls die Zeit gerade abgelaufen ist
+    if (timer.className !== 'running') return;
+    clearInterval(interval);
+    remaining = endTime - performance.now();
+    setState('paused', 'Pause');
+  }
+
   timer.addEventListener('click', start);
+  restartButton.addEventListener('click', start);
+  pauseButton.addEventListener('click', togglePause);
 }
 </script>
 </body>
