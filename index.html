@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>20 Sekunden</title>
+<meta name="claude:search" content="Ein 20-Sekunden-Timer, der den ganzen Bildschirm füllt. Antippen startet ihn, jedes weitere Antippen setzt ihn auf 20 zurück. Bei null ertönt ein Alarmton. Countdown, Intervall-Timer, Stoppuhr.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#0d3b3e;overflow:hidden}
+#timer{position:fixed;inset:0;width:100%;border:0;padding:0;background:#0d3b3e;color:#fff;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#timer:focus{outline:none}
+#timer:focus-visible{outline:4px solid #fff;outline-offset:-10px}
+/* Farbfläche, die mit der Zeit nach unten abläuft */
+#fill{position:absolute;inset:0;background:#127a78;transform-origin:bottom}
+#number{position:relative;font-size:min(52vw,62vh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#hint{position:relative;font-size:clamp(20px,5vw,32px);font-weight:600;margin-top:.5em}
+.ready #number{font-size:min(28vw,40vh)}
+.done,.done #fill{background:#c42b1c}
+@media(prefers-reduced-motion:no-preference){
+  .done #number{animation:pulse .7s ease-in-out infinite alternate}
+  @keyframes pulse{to{transform:scale(1.08)}}
+}
+</style>
+</head>
+<body>
+<button id="timer" class="ready" type="button">
+  <span id="fill"></span>
+  <span id="number">Start</span>
+  <span id="hint">20 Sekunden</span>
+</button>
+<script>
+{
+  const DURATION = 20; // Sekunden
+
+  const timer = document.getElementById('timer');
+  const fill = document.getElementById('fill');
+  const number = document.getElementById('number');
+  const hint = document.getElementById('hint');
+
+  let endTime = 0;
+  let interval = null;
+  let audio = null;
+  let alarm = [];
+  let wakeLock = null;
+
+  // Browser erlauben Ton erst nach einem Antippen, daher Aufruf in start().
+  function unlockAudio() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audio ??= new Ctx();
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+  }
+
+  function playAlarm() {
+    if (!audio) return;
+    for (let i = 0; i < 4; i++) {
+      const t = audio.currentTime + i * 0.3;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = 'square';
+      osc.frequency.value = 1000;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.4, t + 0.01);
+      gain.gain.setValueAtTime(0.4, t + 0.17);
+      gain.gain.linearRampToValueAtTime(0, t + 0.19);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t);
+      osc.stop(t + 0.2);
+      alarm.push(osc);
+    }
+  }
+
+  function stopAlarm() {
+    alarm.forEach(osc => osc.stop());
+    alarm = [];
+  }
+
+  // Bildschirm anlassen, soweit der Browser das unterstützt.
+  async function keepAwake() {
+    if (wakeLock && !wakeLock.released) return;
+    try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+  }
+
+  function tick() {
+    const left = Math.max(0, (endTime - performance.now()) / 1000);
+    number.textContent = Math.ceil(left);
+    fill.style.transform = `scaleY(${left / DURATION})`;
+    if (left === 0) {
+      clearInterval(interval);
+      timer.className = 'done';
+      fill.style.transform = '';
+      hint.textContent = 'Antippen für Neustart';
+      playAlarm();
+    }
+  }
+
+  function start() {
+    clearInterval(interval);
+    stopAlarm();
+    unlockAudio();
+    keepAwake();
+    timer.className = 'running';
+    hint.textContent = 'Antippen: zurück auf 20';
+    endTime = performance.now() + DURATION * 1000;
+    interval = setInterval(tick, 50);
+    tick();
+  }
+
+  timer.addEventListener('click', start);
+}
+</script>
+</body>
+</html>
