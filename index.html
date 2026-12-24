@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>10 Sekunden</title>
-<meta name="claude:search" content="Ein 10-Sekunden-Timer, der den ganzen Bildschirm füllt. Antippen startet ihn, jedes weitere Antippen setzt ihn auf 10 zurück. Ein Pause-Knopf hält ihn an und lässt ihn weiterlaufen. Bei null ertönt ein Alarmton. Countdown, Intervall-Timer, Stoppuhr.">
+<title>Sekunden-Timer</title>
+<meta name="claude:search" content="Ein Timer für 10, 15 oder 20 Sekunden, der den ganzen Bildschirm füllt. Antippen startet ihn, jedes weitere Antippen setzt ihn auf die gewählte Zeit zurück. Ein Pause-Knopf hält ihn an und lässt ihn weiterlaufen. Bei null ertönt ein Alarmton. Countdown, Intervall-Timer, Stoppuhr.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box}
@@ -21,13 +21,15 @@ body{background:#0d3b3e;overflow:hidden}
 #hint{position:relative;font-size:clamp(20px,5vw,32px);font-weight:600;margin-top:.5em}
 .ready #number{font-size:min(28vw,40vh)}
 #awake{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}
-#controls{position:fixed;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));display:flex;gap:12px;
-  justify-content:center;padding:0 16px;pointer-events:none}
-#controls button{pointer-events:auto;flex:0 1 220px;min-height:64px;border:0;border-radius:32px;padding:0 16px;
+#bar{position:fixed;left:0;right:0;bottom:28px;display:flex;flex-direction:column;gap:16px;padding:0 16px;pointer-events:none}
+#controls,#choices{display:flex;gap:12px;justify-content:center}
+#bar [hidden]{display:none}
+#bar button{pointer-events:auto;flex:0 1 220px;min-height:64px;border:0;border-radius:32px;padding:0 16px;
   background:#fff;color:#0d3b3e;font:700 20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;
   touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-#controls button:focus-visible{outline:4px solid #ffd84d;outline-offset:3px}
-#controls [hidden]{display:none}
+#bar button:focus-visible{outline:4px solid #ffd84d;outline-offset:3px}
+#bar #choices button{flex:0 0 64px;padding:0;background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+#bar #choices [aria-pressed=true]{background:#fff;color:#0d3b3e}
 .paused #fill{background:#4b6365}
 .done,.done #fill{background:#c42b1c}
 /* Querformat am Handy: Platz für die Knöpfe lassen */
@@ -35,7 +37,9 @@ body{background:#0d3b3e;overflow:hidden}
   #timer{padding-bottom:92px}
   #number{font-size:min(40vw,45vh)}
   #hint{font-size:18px;margin-top:.2em}
-  #controls{bottom:16px}
+  #bar{bottom:16px;flex-direction:row;justify-content:center}
+  #controls{flex:0 1 auto}
+  #bar #controls button{flex:0 1 auto}
 }
 @media(prefers-reduced-motion:no-preference){
   .done #number{animation:pulse .7s ease-in-out infinite alternate}
@@ -49,9 +53,16 @@ body{background:#0d3b3e;overflow:hidden}
   <span id="number">Start</span>
   <span id="hint">10 Sekunden</span>
 </button>
+<div id="bar">
+<div id="choices" role="group" aria-label="Dauer in Sekunden">
+  <button type="button" data-seconds="10" aria-pressed="true">10</button>
+  <button type="button" data-seconds="15" aria-pressed="false">15</button>
+  <button type="button" data-seconds="20" aria-pressed="false">20</button>
+</div>
 <div id="controls">
   <button id="pause" type="button" hidden>Pause</button>
   <button id="restart" type="button" hidden>Neu starten</button>
+</div>
 </div>
 <!-- Stummes Video: hält den Bildschirm an, wenn der Browser die Wake-Lock-API ablehnt -->
 <video id="awake" loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true">
@@ -60,7 +71,7 @@ body{background:#0d3b3e;overflow:hidden}
 </video>
 <script>
 {
-  const DURATION = 10; // Sekunden
+  let duration = 10; // Sekunden, wählbar über #choices
 
   const timer = document.getElementById('timer');
   const fill = document.getElementById('fill');
@@ -69,6 +80,8 @@ body{background:#0d3b3e;overflow:hidden}
 
   const pauseButton = document.getElementById('pause');
   const restartButton = document.getElementById('restart');
+  const choices = document.getElementById('choices');
+  const choiceButtons = [...choices.querySelectorAll('button')];
   const awakeVideo = document.getElementById('awake');
 
   let endTime = 0;
@@ -141,12 +154,13 @@ body{background:#0d3b3e;overflow:hidden}
     pauseButton.hidden = state !== 'running' && state !== 'paused';
     pauseButton.textContent = state === 'paused' ? 'Weiter' : 'Pause';
     restartButton.hidden = state !== 'paused';
+    choices.hidden = state === 'running';
   }
 
   function tick() {
     const left = Math.max(0, (endTime - performance.now()) / 1000);
     number.textContent = Math.ceil(left);
-    fill.style.transform = `scaleY(${left / DURATION})`;
+    fill.style.transform = `scaleY(${left / duration})`;
     if (left === 0) {
       clearInterval(interval);
       setState('done', 'Antippen für Neustart');
@@ -159,14 +173,25 @@ body{background:#0d3b3e;overflow:hidden}
     clearInterval(interval);
     stopAlarm();
     unlockAudio();
-    setState('running', `Antippen: zurück auf ${DURATION}`);
+    setState('running', `Antippen: zurück auf ${duration}`);
     endTime = performance.now() + ms;
     interval = setInterval(tick, 50);
     tick();
   }
 
   function start() {
-    run(DURATION * 1000);
+    run(duration * 1000);
+  }
+
+  // Dauer wählen: zurück zum Startbildschirm mit der neuen Zeit.
+  function choose(seconds) {
+    clearInterval(interval);
+    stopAlarm();
+    duration = seconds;
+    for (const b of choiceButtons) b.setAttribute('aria-pressed', Number(b.dataset.seconds) === seconds);
+    number.textContent = 'Start';
+    fill.style.transform = '';
+    setState('ready', `${seconds} Sekunden`);
   }
 
   function togglePause() {
@@ -184,6 +209,19 @@ body{background:#0d3b3e;overflow:hidden}
   timer.addEventListener('click', start);
   restartButton.addEventListener('click', start);
   pauseButton.addEventListener('click', togglePause);
+
+  for (const b of choiceButtons) {
+    b.addEventListener('click', () => {
+      choose(Number(b.dataset.seconds));
+      try { localStorage.setItem('timer-seconds', duration); } catch {}
+    });
+  }
+
+  // Zuletzt gewählte Dauer wiederherstellen.
+  try {
+    const saved = Number(localStorage.getItem('timer-seconds'));
+    if (choiceButtons.some(b => Number(b.dataset.seconds) === saved)) choose(saved);
+  } catch {}
 
   // Sofort beim Öffnen, bei jedem Antippen und nach jeder Rückkehr zur Seite.
   document.addEventListener('click', () => keepAwake(true));
