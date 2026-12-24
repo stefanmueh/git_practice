@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sekunden-Timer</title>
-<meta name="claude:search" content="Ein Timer für 10, 15 oder 20 Sekunden, der den ganzen Bildschirm füllt. Antippen startet ihn, jedes weitere Antippen setzt ihn auf die gewählte Zeit zurück. Ein Pause-Knopf hält ihn an und lässt ihn weiterlaufen. Ein gezeichnetes Gesicht wird zum Ende hin immer gestresster. Bei null ertönt ein Alarmton, und das Gesicht schlägt die Hände vor die Augen und weint. Countdown, Intervall-Timer, Stoppuhr.">
+<meta name="claude:search" content="Ein Timer für 10, 15 oder 20 Sekunden, der den ganzen Bildschirm füllt. Antippen startet ihn, jedes weitere Antippen setzt ihn auf die gewählte Zeit zurück. Ein Pause-Knopf hält ihn an und lässt ihn weiterlaufen. Eine zufällige Figur (Smiley, Katze, Panda, Frosch, Roboter, Alien, Monster oder Geist) wird zum Ende hin immer gestresster. Bei null ertönt ein Alarmton, und die Figur schlägt die Hände vor die Augen und weint. Countdown, Intervall-Timer, Stoppuhr.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box}
@@ -73,15 +73,17 @@ body{background:#0d3b3e;overflow:hidden}
 <button id="timer" class="ready" type="button">
   <span id="fill"></span>
   <svg id="face" viewBox="0 0 200 200" aria-hidden="true">
-    <circle id="head" cx="100" cy="100" r="88" stroke="#3a2412" stroke-width="5"/>
-    <g fill="#fff" stroke="#3a2412" stroke-width="4">
-      <ellipse class="eye" cx="68" cy="88"/><ellipse class="eye" cx="132" cy="88"/>
+    <!-- Kopf, Ohren usw. kommen aus CHARACTERS im Skript -->
+    <g id="head" fill="currentColor" stroke="#3a2412" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"></g>
+    <g id="eyes" stroke="#3a2412" stroke-width="4">
+      <ellipse class="eye"/><ellipse class="eye"/>
     </g>
-    <g fill="#3a2412"><circle class="pupil" cx="68" cy="89"/><circle class="pupil" cx="132" cy="89"/></g>
-    <g fill="none" stroke="#3a2412" stroke-width="7" stroke-linecap="round">
+    <g id="pupils"><circle class="pupil"/><circle class="pupil"/></g>
+    <g id="brows" fill="none" stroke="#3a2412" stroke-width="7" stroke-linecap="round">
       <path id="browLeft"/><path id="browRight"/>
     </g>
     <path id="mouth" fill="#7a1420" stroke="#3a2412" stroke-width="6" stroke-linejoin="round"/>
+    <g id="front" stroke="#3a2412" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"></g>
     <g fill="#7fd4ff" stroke="#3a2412" stroke-width="3">
       <path class="drop" d="M168 34q13 18 0 26q-13-8 0-26z"/>
       <path class="drop" d="M30 44q13 18 0 26q-13-8 0-26z"/>
@@ -94,7 +96,7 @@ body{background:#0d3b3e;overflow:hidden}
           <path stroke-width="46" d="M61 106H73"/>
           <path stroke-width="19" d="M44 98L42 70M57 96L56 58M71 96V56M85 98L86 66M84 114L98 104"/>
         </g>
-        <g stroke="#ffa25e">
+        <g style="stroke:var(--hand)">
           <path stroke-width="21" d="M60 118L22 204"/>
           <path stroke-width="37" d="M61 106H73"/>
           <path stroke-width="10.5" d="M44 98L42 70M57 96L56 58M71 96V56M85 98L86 66M84 114L98 104"/>
@@ -225,20 +227,87 @@ body{background:#0d3b3e;overflow:hidden}
     const side = i % 2 ? 1 : -1;
     const spread = (i * 7 % TEARS) / TEARS; // gleichmäßig gestreut
     const x = 100 + side * (24 + spread * 28);
-    const style = `--x:${side * (8 + spread * 85)}px;--y:${10 + (i * i * 5 + (i >> 1) * 13) % TEARS * 4}px;` +
-      `--time:${1 + spread * 0.5}s;--delay:${0.3 + (i * 5 % TEARS) / TEARS * 1.3}s`;
+    const scatter = (i * i * 5 + (i >> 1) * 13) % TEARS;
+    const style = `--x:${side * (8 + spread * 85)}px;--y:${10 + scatter * 4}px;` +
+      `--time:${1 + spread * 0.5}s;--delay:${0.3 + scatter / TEARS * 1.3}s`;
     return `<g transform="translate(${x} 104)"><path class="tear" style="${style}" d="M0-13q15 21 0 29q-15-8 0-29z"/></g>`;
   }).join('');
 
+  // Figuren. calm/panic: Kopffarbe als [Rot, Grün, Blau];
+  // head liegt hinter den Augen, front vor dem Mund. currentColor = Kopffarbe.
+  const mirror = svg => `${svg}<g transform="translate(200) scale(-1 1)">${svg}</g>`;
+  const fur = Array.from({ length: 44 }, (_, i) => {
+    const a = i / 44 * 2 * Math.PI, radius = i % 2 ? 78 : 91;
+    return `${(100 + Math.sin(a) * radius).toFixed(1)} ${(104 - Math.cos(a) * radius).toFixed(1)}`;
+  }).join('L');
+
+  const CHARACTERS = [
+    { name: 'Smiley', calm: [255, 216, 61], panic: [255, 105, 41], hand: '#ffa25e',
+      head: '<circle cx="100" cy="100" r="88"/>' },
+    { name: 'Katze', calm: [246, 179, 90], panic: [245, 100, 71], hand: '#ffc79a',
+      head: mirror('<path d="M20 92L24 8L86 40Z"/><path d="M34 62L36 28L62 42Z" fill="#ffb3c1" stroke="none"/>') +
+        '<ellipse cx="100" cy="114" rx="90" ry="78"/>' +
+        '<path d="M100 40V58M84 42L87 55M116 42L113 55" fill="none"/>',
+      front: '<path d="M91 112H109L100 122Z" fill="#ff7f98"/>' +
+        mirror('<path d="M42 124L4 116M42 134L4 138" fill="none"/>') },
+    { name: 'Panda', calm: [248, 246, 242], panic: [249, 180, 185], hand: '#65656f',
+      head: mirror('<circle cx="34" cy="38" r="26" fill="#33333b"/>') +
+        '<ellipse cx="100" cy="106" rx="90" ry="84"/>' +
+        mirror('<ellipse cx="64" cy="94" rx="27" ry="33" transform="rotate(18 64 94)" fill="#33333b" stroke="none"/>'),
+      front: '<ellipse cx="100" cy="116" rx="11" ry="7" fill="#33333b"/>' },
+    { name: 'Frosch', calm: [109, 203, 77], panic: [224, 231, 35], hand: '#a5df7e', eyeY: 48, brows: false, mouthSize: 1.5,
+      head: mirror('<circle cx="66" cy="48" r="33"/>') + '<ellipse cx="100" cy="122" rx="94" ry="68"/>' +
+        '<path d="M46 74Q100 46 154 74V92H46Z" stroke="none"/>',
+      front: mirror('<circle cx="91" cy="100" r="2" fill="#3a2412"/>') },
+    { name: 'Roboter', calm: [159, 188, 209], panic: [231, 95, 85], hand: '#d5dde3', pupil: '#0b5c8a', eye: '#e2fbff',
+      head: '<path d="M100 34V16" stroke-width="7"/><circle cx="100" cy="12" r="10" fill="#ff4d4d"/>' +
+        mirror('<rect x="2" y="84" width="20" height="46" rx="6" fill="#7d8c98"/>') +
+        '<rect x="16" y="32" width="168" height="158" rx="24"/>' +
+        mirror('<circle cx="34" cy="50" r="4" fill="#7d8c98" stroke-width="3"/><circle cx="34" cy="172" r="4" fill="#7d8c98" stroke-width="3"/>') },
+    { name: 'Alien', calm: [151, 220, 116], panic: [245, 220, 61], hand: '#c9f2a5', eye: '#17172b', pupil: '#fff', pupilSize: 0.55,
+      eyeSize: 1.2, mouthSize: 0.75,
+      head: '<path d="M100 8C168 8 196 54 186 98C176 148 132 194 100 194C68 194 24 148 14 98C4 54 32 8 100 8Z"/>' },
+    { name: 'Monster', calm: [177, 124, 222], panic: [235, 71, 167], hand: '#dcb4ff', eyeX: [100], eyeSize: 1.4,
+      head: mirror('<path d="M36 62Q6 40 18 6Q38 34 70 32Z" fill="#ffe9b8"/>') + `<path d="M${fur}Z"/>` +
+        mirror('<circle cx="42" cy="126" r="7" fill="#fff" fill-opacity=".35" stroke="none"/><circle cx="54" cy="146" r="4" fill="#fff" fill-opacity=".35" stroke="none"/>') },
+    { name: 'Geist', calm: [243, 246, 252], panic: [142, 220, 246], hand: '#fff', eye: '#2b2b45', pupil: '#fff', pupilSize: 0.55,
+      head: '<path d="M14 100C14 40 52 8 100 8S186 40 186 100V192Q172 168 157 186Q143 204 129 186Q114 168 100 186Q86 204 71 186Q57 168 43 186Q28 200 14 192Z"/>' },
+  ];
+
+  let character;
+
+  // Zufällige Figur, nie zweimal hintereinander dieselbe.
+  function nextCharacter() {
+    const others = CHARACTERS.filter(c => c !== character);
+    character = others[Math.floor(Math.random() * others.length)];
+    const { name, head, front = '', hand, eye = '#fff', pupil = '#3a2412', eyeX = [68, 132], eyeY = 88, brows = true } = character;
+    face.dataset.character = name;
+    face.style.setProperty('--hand', hand);
+    part('head').innerHTML = head;
+    part('front').innerHTML = front;
+    part('eyes').setAttribute('fill', eye);
+    part('pupils').setAttribute('fill', pupil);
+    for (const kind of ['.eye', '.pupil']) {
+      face.querySelectorAll(kind).forEach((el, i) => {
+        el.setAttribute('visibility', i < eyeX.length ? 'visible' : 'hidden');
+        el.setAttribute('cx', eyeX[i] ?? 100);
+        el.setAttribute('cy', eyeY);
+      });
+    }
+    part('brows').setAttribute('visibility', brows ? 'visible' : 'hidden');
+    // Brauen, Hände und Tränen sitzen immer an den Augen.
+    for (const id of ['brows', 'cry']) part(id).setAttribute('transform', `translate(0 ${eyeY - 88})`);
+  }
+
   function drawFace(stress) {
     face.dataset.stress = stress.toFixed(2);
-    // Gelb -> Orange
-    part('head').setAttribute('fill', `hsl(${mix(48, 18, stress)} 100% ${mix(62, 58, stress)}%)`);
+    const { calm, panic, eyeSize = 1, pupilSize = 1, mouthSize = 1 } = character;
+    face.style.color = `rgb(${calm.map((from, i) => Math.round(mix(from, panic[i], stress))).join()})`;
     for (const eye of face.querySelectorAll('.eye')) {
-      eye.setAttribute('rx', mix(13, 21, stress));
-      eye.setAttribute('ry', mix(15, 27, stress));
+      eye.setAttribute('rx', mix(13, 21, stress) * eyeSize);
+      eye.setAttribute('ry', mix(15, 27, stress) * eyeSize);
     }
-    for (const pupil of face.querySelectorAll('.pupil')) pupil.setAttribute('r', mix(9, 4, stress));
+    for (const pupil of face.querySelectorAll('.pupil')) pupil.setAttribute('r', mix(9, 4, stress) * eyeSize * pupilSize);
     // Augenbrauen: innen hoch, außen runter
     const inner = mix(62, 38, stress), outer = mix(62, 58, stress), arch = mix(52, 42, stress);
     part('browLeft').setAttribute('d', `M48 ${outer}Q66 ${arch} 86 ${inner}`);
@@ -247,7 +316,7 @@ body{background:#0d3b3e;overflow:hidden}
     const corner = mix(130, 152, stress);
     const top = mix(150, 112, stress);
     const low = stress < 0.5 ? mix(166, 142, stress * 2) : mix(142, 196, stress * 2 - 1);
-    const half = mix(36, 30, stress);
+    const half = mix(36, 30, stress) * mouthSize;
     part('mouth').setAttribute('d',
       `M${100 - half} ${corner}Q100 ${top} ${100 + half} ${corner}Q100 ${low} ${100 - half} ${corner}Z`);
     // Schweißtropfen erscheinen nacheinander
@@ -284,6 +353,7 @@ body{background:#0d3b3e;overflow:hidden}
   }
 
   function start() {
+    if (timer.className !== 'ready') nextCharacter(); // beim ersten Start bleibt die gezeigte Figur
     run(duration * 1000);
   }
 
@@ -291,6 +361,7 @@ body{background:#0d3b3e;overflow:hidden}
   function choose(seconds) {
     clearInterval(interval);
     stopAlarm();
+    if (timer.className !== 'ready') nextCharacter();
     duration = seconds;
     for (const b of choiceButtons) b.setAttribute('aria-pressed', Number(b.dataset.seconds) === seconds);
     number.textContent = 'Start';
@@ -322,6 +393,7 @@ body{background:#0d3b3e;overflow:hidden}
     });
   }
 
+  nextCharacter();
   drawFace(0);
 
   // Zuletzt gewählte Dauer wiederherstellen.
