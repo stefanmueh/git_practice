@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Sekunden-Timer</title>
-<meta name="claude:search" content="Ein Timer für 10, 15 oder 20 Sekunden, der den ganzen Bildschirm füllt. Antippen startet ihn, jedes weitere Antippen setzt ihn auf die gewählte Zeit zurück. Ein Pause-Knopf hält ihn an und lässt ihn weiterlaufen. Bei null ertönt ein Alarmton. Countdown, Intervall-Timer, Stoppuhr.">
+<meta name="claude:search" content="Ein Timer für 10, 15 oder 20 Sekunden, der den ganzen Bildschirm füllt. Antippen startet ihn, jedes weitere Antippen setzt ihn auf die gewählte Zeit zurück. Ein Pause-Knopf hält ihn an und lässt ihn weiterlaufen. Ein gezeichnetes Gesicht wird zum Ende hin immer gestresster. Bei null ertönt ein Alarmton. Countdown, Intervall-Timer, Stoppuhr.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:#0d3b3e;overflow:hidden}
-#timer{position:fixed;inset:0;width:100%;border:0;padding:0;background:#0d3b3e;color:#fff;
+#timer{position:fixed;inset:0;width:100%;border:0;padding:16px 0 180px;background:#0d3b3e;color:#fff;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -17,9 +17,10 @@ body{background:#0d3b3e;overflow:hidden}
 #timer:focus-visible{outline:4px solid #fff;outline-offset:-10px}
 /* Farbfläche, die mit der Zeit nach unten abläuft */
 #fill{position:absolute;inset:0;background:#127a78;transform-origin:bottom}
-#number{position:relative;font-size:min(52vw,62vh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-#hint{position:relative;font-size:clamp(20px,5vw,32px);font-weight:600;margin-top:.5em}
-.ready #number{font-size:min(28vw,40vh)}
+#face{position:relative;width:min(56vw,30vh);height:min(56vw,30vh);overflow:visible;flex:none}
+#number{position:relative;font-size:min(40vw,24vh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#hint{position:relative;font-size:clamp(20px,5vw,32px);font-weight:600;margin-top:.3em}
+.ready #number{font-size:min(24vw,18vh)}
 #awake{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}
 #bar{position:fixed;left:0;right:0;bottom:28px;display:flex;flex-direction:column;gap:16px;padding:0 16px;pointer-events:none}
 #controls,#choices{display:flex;gap:12px;justify-content:center}
@@ -33,9 +34,12 @@ body{background:#0d3b3e;overflow:hidden}
 .paused #fill{background:#4b6365}
 .done,.done #fill{background:#c42b1c}
 /* Querformat am Handy: Platz für die Knöpfe lassen */
-@media(max-height:560px){
-  #timer{padding-bottom:92px}
-  #number{font-size:min(40vw,45vh)}
+@media(max-height:560px) and (orientation:landscape){
+  #timer{display:grid;grid-template-columns:auto auto;column-gap:6vw;justify-content:center;align-content:center;
+    justify-items:center;padding:12px 0 92px}
+  #face{grid-row:1/3;width:min(34vw,56vh);height:min(34vw,56vh)}
+  #number{font-size:min(28vw,42vh);align-self:end}
+  .ready #number{font-size:min(17vw,30vh)}
   #hint{font-size:18px;margin-top:.2em}
   #bar{bottom:16px;flex-direction:row;justify-content:center}
   #controls{flex:0 1 auto}
@@ -43,6 +47,8 @@ body{background:#0d3b3e;overflow:hidden}
 }
 @media(prefers-reduced-motion:no-preference){
   .done #number{animation:pulse .7s ease-in-out infinite alternate}
+  .done #face{animation:shake .12s linear infinite alternate}
+  @keyframes shake{from{transform:translate(-3px,1px) rotate(-2deg)}to{transform:translate(3px,-1px) rotate(2deg)}}
   @keyframes pulse{to{transform:scale(1.08)}}
 }
 </style>
@@ -50,6 +56,22 @@ body{background:#0d3b3e;overflow:hidden}
 <body>
 <button id="timer" class="ready" type="button">
   <span id="fill"></span>
+  <svg id="face" viewBox="0 0 200 200" aria-hidden="true">
+    <circle id="head" cx="100" cy="100" r="88" stroke="#3a2412" stroke-width="5"/>
+    <g fill="#fff" stroke="#3a2412" stroke-width="4">
+      <ellipse class="eye" cx="68" cy="88"/><ellipse class="eye" cx="132" cy="88"/>
+    </g>
+    <g fill="#3a2412"><circle class="pupil" cx="68" cy="89"/><circle class="pupil" cx="132" cy="89"/></g>
+    <g fill="none" stroke="#3a2412" stroke-width="7" stroke-linecap="round">
+      <path id="browLeft"/><path id="browRight"/>
+    </g>
+    <path id="mouth" fill="#7a1420" stroke="#3a2412" stroke-width="6" stroke-linejoin="round"/>
+    <g fill="#7fd4ff" stroke="#3a2412" stroke-width="3">
+      <path class="drop" d="M168 34q13 18 0 26q-13-8 0-26z"/>
+      <path class="drop" d="M30 44q13 18 0 26q-13-8 0-26z"/>
+      <path class="drop" d="M184 78q13 18 0 26q-13-8 0-26z"/>
+    </g>
+  </svg>
   <span id="number">Start</span>
   <span id="hint">10 Sekunden</span>
 </button>
@@ -157,10 +179,47 @@ body{background:#0d3b3e;overflow:hidden}
     choices.hidden = state === 'running';
   }
 
+  // Gesicht zeichnen. stress: 0 = entspannt, 1 = Panik.
+  const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const face = document.getElementById('face');
+  const part = id => document.getElementById(id);
+  const mix = (from, to, t) => from + (to - from) * t;
+
+  function drawFace(stress) {
+    face.dataset.stress = stress.toFixed(2);
+    // Gelb -> Orange
+    part('head').setAttribute('fill', `hsl(${mix(48, 18, stress)} 100% ${mix(62, 58, stress)}%)`);
+    for (const eye of face.querySelectorAll('.eye')) {
+      eye.setAttribute('rx', mix(13, 21, stress));
+      eye.setAttribute('ry', mix(15, 27, stress));
+    }
+    for (const pupil of face.querySelectorAll('.pupil')) pupil.setAttribute('r', mix(9, 4, stress));
+    // Augenbrauen: innen hoch, außen runter
+    const inner = mix(62, 38, stress), outer = mix(62, 58, stress), arch = mix(52, 42, stress);
+    part('browLeft').setAttribute('d', `M48 ${outer}Q66 ${arch} 86 ${inner}`);
+    part('browRight').setAttribute('d', `M152 ${outer}Q134 ${arch} 114 ${inner}`);
+    // Mund: Lächeln -> verkniffen -> Schrei
+    const corner = mix(130, 152, stress);
+    const top = mix(150, 112, stress);
+    const low = stress < 0.5 ? mix(166, 142, stress * 2) : mix(142, 196, stress * 2 - 1);
+    const half = mix(36, 30, stress);
+    part('mouth').setAttribute('d',
+      `M${100 - half} ${corner}Q100 ${top} ${100 + half} ${corner}Q100 ${low} ${100 - half} ${corner}Z`);
+    // Schweißtropfen erscheinen nacheinander
+    face.querySelectorAll('.drop').forEach((drop, i) => {
+      drop.setAttribute('opacity', Math.min(1, Math.max(0, (stress - 0.35 - i * 0.2) * 8)));
+    });
+    // Zittern in der zweiten Hälfte
+    const shake = calmMotion.matches ? 0 : Math.max(0, stress - 0.5) * 10;
+    const jitter = () => (Math.random() - 0.5) * shake;
+    face.style.transform = shake ? `translate(${jitter()}px,${jitter()}px)` : '';
+  }
+
   function tick() {
     const left = Math.max(0, (endTime - performance.now()) / 1000);
     number.textContent = Math.ceil(left);
     fill.style.transform = `scaleY(${left / duration})`;
+    drawFace(1 - left / duration);
     if (left === 0) {
       clearInterval(interval);
       setState('done', 'Antippen für Neustart');
@@ -190,6 +249,7 @@ body{background:#0d3b3e;overflow:hidden}
     duration = seconds;
     for (const b of choiceButtons) b.setAttribute('aria-pressed', Number(b.dataset.seconds) === seconds);
     number.textContent = 'Start';
+    drawFace(0);
     fill.style.transform = '';
     setState('ready', `${seconds} Sekunden`);
   }
@@ -216,6 +276,8 @@ body{background:#0d3b3e;overflow:hidden}
       try { localStorage.setItem('timer-seconds', duration); } catch {}
     });
   }
+
+  drawFace(0);
 
   // Zuletzt gewählte Dauer wiederherstellen.
   try {
