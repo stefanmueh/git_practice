@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audiobook shelf</title>
+<meta name="claude:search" content="A personal reading log and audiobook tracker, in the spirit of Goodreads. Shows books as colourful spines on a shelf, with status, date finished, a short summary, rating and notes. Recommends the next audiobook, with a mode that picks books arguing against the last one, and can ask Claude for new picks.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0818);--ink:light-dark(#260a20,#fbeef6);--mute:light-dark(#6d5266,#c5a9bd);--line:light-dark(#e6dae2,#4b2a42);--field:light-dark(#fff,#2b1024);--plum:#3f1235;--sun:#ffd23f;--pink:#ff9cc2;--act:light-dark(#3f1235,#ffd23f);--on:light-dark(#fff,#260a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Rethink Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0;text-wrap:pretty}h1,h2{font-size:clamp(32px,4.6vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+h3{font-size:20px;line-height:1.2;font-weight:700}
+.band{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1180px)/2),5vw)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.apart{justify-content:space-between}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,input:not([type=range]){min-height:44px}
+button{border:1.5px solid currentColor;background:none;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}
+button.main{background:var(--act);border-color:var(--act);color:var(--on)}
+button:disabled{opacity:.55;cursor:default}
+select,input,textarea{width:100%;background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:9px 12px}
+:focus-visible{outline:3px solid #2f8cff;outline-offset:2px}
+.mute{color:var(--mute)}small{font-size:14px}
+/* shelf */
+.top{background:var(--plum);color:#fff;padding-bottom:0}
+.top button.main{background:var(--sun);border-color:var(--sun);color:#260a20}
+#count{margin-top:8px;color:#f0cfe3}
+#shelf{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:34px 4px 0;min-height:340px}
+#shelf p{align-self:center;margin:auto;max-width:44ch;text-align:center}
+.spine{flex:1 0 74px;max-width:132px;border:0;border-radius:5px 5px 0 0;padding:14px 6px 10px;color:#260a20;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;background:var(--c);box-shadow:inset 7px 0 0 #ffffff55,inset -7px 0 0 #260a2022;transition:transform .15s}
+.spine:hover{transform:translateY(-8px)}
+.spine b{writing-mode:vertical-rl;flex:1;overflow:hidden;font-size:19px;line-height:1.12;font-weight:800;text-align:start;max-width:66px;max-height:100%}
+.spine span{font-size:13px;line-height:1.2;font-weight:700;text-align:center}
+.spine.next{background:none;color:#fff;box-shadow:inset 0 0 0 2.5px var(--c)}
+.spine.listening{background:linear-gradient(to top,var(--c) var(--p),color-mix(in srgb,var(--c) 45%,#fff) var(--p))}
+.board{height:16px;background:var(--sun);margin-inline:calc(-1*max(16px,(100vw - 1180px)/2,5vw))}
+/* recommender */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:22px 0;align-items:end}
+label,.lab{display:block;font-weight:700;font-size:15px}label>*{margin-top:5px;font-weight:400;font-size:16px}
+.seg{display:flex;margin-top:5px;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;padding:8px 6px;font-size:15px}.seg [aria-pressed=true]{background:var(--act);color:var(--on)}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));color:#260a20;border-radius:10px;overflow:hidden}
+.duel>div{padding:clamp(18px,3vw,34px)}.duel>div:first-child{background:var(--pink)}.duel>div:last-child{background:var(--sun)}
+.duel p{font-size:clamp(19px,2.4vw,27px);line-height:1.22;font-weight:700;margin-top:10px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;padding:22px 0;border-bottom:1.5px solid var(--line);align-items:start}
+.pick p{max-width:68ch;margin-top:6px}.pick.first h3{font-size:28px}.pick a{color:inherit;font-weight:700}
+.why{font-weight:500}
+/* list */
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:22px 0 6px}
+.book{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px 28px;padding:22px 0;border-bottom:1.5px solid var(--line);align-items:start}
+.book p{max-width:68ch;margin-top:6px}.when{font-weight:700}
+.when button{min-height:44px;padding:6px 12px;font-size:15px}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#e0417f}
+dialog{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:12px;background:var(--bg);color:var(--ink);padding:24px}
+dialog::backdrop{background:#260a20b0}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.wide{grid-column:1/-1}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:#260a20;color:#fff;border:1.5px solid #fff5;border-radius:10px;padding:10px 16px;z-index:9}
+[hidden]{display:none!important}
+@media(max-width:640px){.pick,.book{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:1fr 1fr}.tools label:first-child{grid-column:1/-1}.duel{grid-template-columns:1fr}form{grid-template-columns:1fr}#shelf{min-height:310px}}
+@media(prefers-reduced-motion:reduce){.spine{transition:none}}
+</style></head><body>
+<header class="band top">
+ <div class="row apart"><h1>Audiobook shelf</h1><button class="main" id="add">Add a book</button></div>
+ <p id="count">Books heard, books read, and what to argue with next</p>
+ <div id="shelf"><p>Loading your books…</p></div><div class="board"></div>
+</header>
+<main>
+<section class="band" aria-labelledby="h-next">
+ <h2 id="h-next">What to hear next</h2>
+ <div class="ctl">
+  <label>Starting from<select id="base"></select></label>
+  <div><span class="lab" id="lm">Recommend books that</span><div class="seg" id="mode" role="group" aria-labelledby="lm"><button data-m="against">Disagree</button><button data-m="mix">Mix both</button><button data-m="deeper">Go deeper</button></div></div>
+ </div>
+ <div id="picks" aria-live="polite"></div>
+ <div class="row" style="margin-top:20px"><button class="main" id="ask" hidden>Ask Claude for new picks</button><button id="reset" hidden>Bring back dismissed books</button></div>
+ <p class="mute" id="askmsg" style="margin-top:10px"></p>
+</section>
+<section class="band" aria-labelledby="h-log" style="padding-top:0">
+ <h2 id="h-log">Your log</h2>
+ <div class="tools"><label>Search<input id="q" type="search" placeholder="Title, author, topic or note"></label>
+ <label>Show<select id="show"><option value="">All books</option><option value="listening">In progress</option><option value="finished">Finished</option><option value="next">Not started</option><option value="unsure">Status not set</option></select></label>
+ <label>Sort by<select id="sort"><option value="recent">Most recent</option><option value="title">Title</option><option value="author">Author</option><option value="rating">Rating</option></select></label></div>
+ <div id="log"></div>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><div class="row apart"><h3 id="dt">Add a book</h3><button type="button" id="close">Close</button></div>
+<form id="form">
+ <label class="wide">Title<input id="f-title" required maxlength="250"></label>
+ <label>Author<input id="f-author" maxlength="200"></label>
+ <label>Format<select id="f-format"><option value="audio">Audiobook</option><option value="book">Book</option></select></label>
+ <div class="wide"><button type="button" id="fill" hidden>Fill in the details with Claude</button> <small class="mute" id="fillmsg"></small></div>
+ <label>Status<select id="f-status"><option value="listening">In progress</option><option value="finished">Finished</option><option value="next">Not started</option><option value="unsure">Status not set</option></select></label>
+ <label id="w-date">Date finished<input id="f-finished" type="date"></label>
+ <label id="w-prog">Progress in %<input id="f-progress" type="number" min="0" max="100" inputmode="numeric"></label>
+ <label>Your rating<select id="f-rating"><option value="">Not rated</option><option value="5">5 – loved it</option><option value="4">4 – good</option><option value="3">3 – fine</option><option value="2">2 – weak</option><option value="1">1 – not for me</option></select></label>
+ <label>Topics, separated by commas<input id="f-topics" placeholder="AI, Work"></label>
+ <label class="wide">Summary<textarea id="f-summary" rows="4" maxlength="3000"></textarea></label>
+ <label class="wide">Main argument in one sentence (used to find opposing books)<textarea id="f-claim" rows="2" maxlength="500"></textarea></label>
+ <label class="wide">Your notes<textarea id="f-notes" rows="3" maxlength="5000"></textarea></label>
+ <div class="wide row apart"><button class="main" id="save">Save book</button><button type="button" id="del">Delete book</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>{
+// Position = [how powerful AI is, how hopeful the author is, how freely builders should act], each -2..2
+const CAT=[
+{id:'what-we-owe',t:'What We Owe the Future',a:'William MacAskill',n:'William MacAskill',h:'8 h 55 min',k:['Future','Philosophy','AI'],s:[1,1,0],c:'Positively shaping the very long-term future is a key moral priority of our time.',d:'The best-known popular case for longtermism: future people count, there could be vastly many of them, and choices made this century may lock in their fate.',vs:{'more-everything-forever':'This is the longtermist case itself, made by one of the philosophers Becker takes apart. Hear it in the original before deciding who is right.'}},
+{id:'singularity-nearer',t:'The Singularity Is Nearer',a:'Ray Kurzweil',n:'Adam Barr',h:'10 h 25 min',k:['AI','Future','Big Tech'],s:[2,2,2],c:'Exponential progress will bring human-level AI by 2029 and merge us with our machines by 2045.',d:'Kurzweil updates the famous forecasts with current AI, biotech and nanotech, and argues that life is getting better on nearly every measure.',vs:{'more-everything-forever':'Becker finds little good evidence for futures like this one. Kurzweil lays out the curves and stands by the dates.','sprachmaschinen':'Where Simanowski sees statistics without understanding, Kurzweil sees the road to minds greater than ours.'}},
+{id:'anyone-builds-it',t:'If Anyone Builds It, Everyone Dies',a:'Eliezer Yudkowsky and Nate Soares',n:'Rafe Beckley',h:'6 h 19 min',k:['AI','Future','Politics'],s:[2,-2,-2],c:'Superhuman AI built with today’s methods would kill everyone, so the race must be stopped by treaty.',d:'A short, stark argument that AI is grown and not designed, that its goals cannot be controlled, and that only an international halt will do.',vs:{'more-everything-forever':'Becker treats the AI apocalypse as a fantasy that distracts from real harm. Yudkowsky and Soares say it is the only harm that matters.','agi-chronicles':'Roose tells the story of the race. This book says that every runner loses.','co-intelligenz':'Mollick invites AI to the table as a colleague. These authors want the labs closed.','technological-republic':'Karp urges a national effort to win at AI. This book argues that winning is impossible.'}},
+{id:'superagency',t:'Superagency',a:'Reid Hoffman and Greg Beato',n:'Scott Wallace, voice converted with AI to Hoffman’s',h:'7 h 57 min',k:['AI','Work','Big Tech'],s:[1,2,2],c:'Putting AI into everyone’s hands early makes people more capable, and too much caution is the bigger risk.',d:'An insider’s optimism: broad access and learning by doing will steer AI better than precaution, as happened with cars and the internet.',vs:{'sprachmaschinen':'Simanowski warns that we are talking ourselves out of our own judgement. Hoffman says the same tools give us more of it.','more-everything-forever':'Becker distrusts Silicon Valley’s promises. Hoffman is Silicon Valley, promising.'}},
+{id:'ai-con',t:'The AI Con',a:'Emily M. Bender and Alex Hanna',n:'Jade Wheeler',h:'7 h 50 min',k:['AI','Big Tech','Language','Work'],s:[-2,-1,-2],c:'“AI” is a marketing term that lets companies concentrate power and cheapen work.',d:'A linguist and a sociologist take the hype apart, from chatbots to doom scenarios, and suggest ways to push back.',vs:{'co-intelligenz':'Mollick says to bring AI to everything you do. Bender and Hanna say to refuse most of it.','agi-chronicles':'Roose takes the race to superintelligence seriously. Bender and Hanna say that there is nothing at the finish line.','was-bleibt':'Weiß asks leaders to plan for AI taking over tasks. This book says the takeover story is the sales pitch.'}},
+{id:'snake-oil',t:'AI Snake Oil',a:'Arvind Narayanan and Sayash Kapoor',n:'Landon Woodson',h:'10 h 31 min',k:['AI','Work','Politics'],s:[-1,0,-1],c:'Some AI works, but much of what is sold, above all tools that predict people’s behaviour, does not and cannot.',d:'Two Princeton computer scientists separate generative from predictive AI and show where each one fails, without hype or panic.',vs:{'agi-chronicles':'A cold shower after the AGI race: two computer scientists on what these systems do and do not manage.','was-bleibt':'Before you restructure around AI, this book asks which of the products work at all.'}},
+{id:'what-is-intelligence',t:'What Is Intelligence?',a:'Blaise Agüera y Arcas',n:'Blaise Agüera y Arcas',h:'',k:['AI','Philosophy','Language'],s:[2,1,1],c:'Prediction is what intelligence is, in brains and in life itself, so language models are the real thing.',d:'A Google researcher links the origin of life, brains and language models through one idea: prediction. Long and ambitious.',vs:{'sprachmaschinen':'The direct opponent. Simanowski says calculating the next word is not understanding. Agüera y Arcas says predicting is exactly what understanding is.','more-everything-forever':'Becker doubts that scaling up software leads to minds. Agüera y Arcas argues that it already has.'}},
+{id:'strange-minds',t:'These Strange New Minds',a:'Christopher Summerfield',n:'Rufus Wright',h:'12 h 34 min',k:['AI','Language','Philosophy'],s:[1,0,-1],c:'Language models do something that deserves to be called thinking, and that is a reason for care.',d:'A neuroscientist explains how machines learned to talk, what they grasp, and what could go wrong. Balanced and clear.',vs:{'sprachmaschinen':'Summerfield knows the “just statistics” objection well and explains, from neuroscience, why it falls short.'}},
+{id:'empire-ai',t:'Empire of AI',a:'Karen Hao',n:'Karen Hao',h:'17 h 50 min',k:['AI','Big Tech','Politics'],s:[0,-2,-2],c:'The AI giants work like colonial empires, taking data, labour and resources from people with no say.',d:'Reporting from inside OpenAI and from the workers and communities in Kenya and Chile who carry the cost.',vs:{'agi-chronicles':'The same companies seen from below. Where Roose follows the builders, Hao follows those who pay for the building.','technological-republic':'Karp wants tech and state closer together. Hao shows what concentrated tech power already does.'}},
+{id:'power-progress',t:'Power and Progress',a:'Daron Acemoglu and Simon Johnson',n:'Malcolm Hillgartner',h:'15 h 50 min',note:'A German audiobook edition exists too (about 21 h).',k:['Work','Politics','AI','Big Tech'],s:[0,0,-2],c:'New technology makes most people better off only when workers and citizens force it to.',d:'A thousand years of evidence, from medieval mills to machine learning, against the belief that progress lifts everyone automatically.',vs:{'was-bleibt':'Weiß addresses the leaders who manage the change. Acemoglu and Johnson say it goes well only when those being managed have power.','technological-republic':'Karp trusts engineers with a national mission. Two Nobel economists say that visions of small elites are the problem.'}},
+{id:'world-without-work',t:'A World Without Work',a:'Daniel Susskind',n:'Daniel Susskind',h:'9 h 56 min',k:['Work','AI','Politics'],s:[2,0,-1],c:'This time there will not be enough work for everyone, and no amount of retraining will change that.',d:'An Oxford economist argues that machines will take over ever more tasks, and asks how to share income and meaning without jobs.',vs:{'was-bleibt':'Weiß offers leaders a strategy for work alongside AI. Susskind argues that in the long run human work itself runs short.','co-intelligenz':'Mollick’s human stays in the loop. Susskind asks what happens when the loop no longer needs one.'}},
+{id:'privacy-power',t:'Privacy Is Power',a:'Carissa Véliz',n:'Emma Gregory',h:'7 h 41 min',k:['Politics','Big Tech','Philosophy'],s:[0,-1,-2],c:'Whoever holds our personal data holds power over us, so the trade in it should end.',d:'A short, angry and practical book by an Oxford philosopher on surveillance by companies and states.',vs:{'technological-republic':'Karp runs Palantir, a company built on analysing data for states. Véliz argues that this kind of power undermines the democracy it claims to protect.'}},
+{id:'extreme-ownership',t:'Extreme Ownership',a:'Jocko Willink and Leif Babin',n:'Jocko Willink and Leif Babin',h:'about 9 h, depending on edition',k:['Leadership','Work'],s:null,c:'The leader is responsible for everything. There are no bad teams, only bad leaders.',d:'Two former Navy SEAL officers turn combat lessons from Ramadi into rules for running a business.',vs:{'turn-the-ship-around':'Same navy, different answer. Marquet gives control away to the crew. Willink and Babin put everything on the leader.'}},
+{id:'secret-race',t:'The Secret Race',a:'Tyler Hamilton and Daniel Coyle',n:'Sean Runnette',h:'11 h 23 min',k:['Cycling','Sport'],s:null,c:'At the top of the sport in the Armstrong years, talent and work were not enough without doping.',d:'Hamilton’s confession from inside the US Postal team: the doctors, the blood bags and the silence.',vs:{'pro-cycling':'Gaimon tells of making it to the top level clean and nearly broke. Hamilton tells what the generation before did to get there.'}}
+];
+const LIB_POS={'more-everything-forever':[-1,-1,-2],'agi-chronicles':[2,0,0],'was-bleibt':[1,1,0],'co-intelligenz':[1,1,1],'sprachmaschinen':[-1,-1,-1],'technological-republic':[1,0,1]};
+const COL=['#ff9cc2','#ffd23f','#8fd0ff','#ff9a55','#c9b0ff','#ff7d86','#9be3c4'],ST={listening:'In progress',finished:'Finished',next:'Not started',unsure:'Status not set'};
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),norm=s=>String(s||'').split(/:|(?<=[!?])\s/)[0].toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const day=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(m[1],m[2]-1,m[3]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''};
+const arr=x=>Array.isArray(x)?x.map(String):[],short=t=>String(t||'').split(/:|(?<=[!?])\s/)[0];
+let db=null,sample=null,web=false,ready=false,fail='',books=[],gone=new Set,ai=null,editing=null,shown=[],tt,busy=false;
+let pref={mode:'against',base:'',sort:'recent'};try{pref={...pref,...JSON.parse(localStorage.getItem('shelf')||'{}')}}catch{}
+const keep=()=>{try{localStorage.setItem('shelf',JSON.stringify(pref))}catch{}};
+function toast(msg,undo){clearTimeout(tt);const b=$('toast');b.textContent=msg+' ';if(undo){const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{b.hidden=true;undo()};b.append(u)}b.hidden=false;tt=setTimeout(()=>b.hidden=true,8000)}
+async function write(fn,ok,undo){if(!db||!ready){toast('Your saved books have not loaded yet, so nothing was changed.');return false}
+ try{await fn();if(ok)toast(ok,undo);return true}catch(e){toast(e?.code==='quota_exceeded'?'Storage is full. Delete a book and try again.':'That could not be saved. Please try again.');return false}}
+const order={listening:0,finished:1,unsure:2,next:3};
+const recent=(a,b)=>(order[a.status]??2)-(order[b.status]??2)||String(b.finished||'').localeCompare(String(a.finished||''))||(+a.rank||0)-(+b.rank||0);
+
+function shelf(){const n=books.filter(b=>b.status==='finished').length,l=books.filter(b=>b.status==='listening').length;
+ if(!ready){$('shelf').innerHTML='<p>'+esc(fail||'Loading your books…')+'</p>';return}
+ $('count').textContent=books.length?`${n} finished, ${l} in progress, ${books.length} on the shelf`:'Books heard, books read, and what to argue with next';
+ $('shelf').innerHTML=books.length?[...books].sort(recent).map(b=>{const i=books.indexOf(b),p=Math.min(100,Math.max(0,+b.progress||0));
+  return `<button class="spine ${b.status==='listening'?'listening':b.status==='finished'?'':'next'}" data-edit="${esc(b.id)}" aria-label="Edit ${esc(b.title)}" style="--c:${COL[i%COL.length]};--p:${p}%;height:${268+(i*37)%52}px"><b>${esc(short(b.title))}</b><span>${b.status==='listening'?p+'% heard':esc(ST[b.status]||ST.unsure)}</span></button>`}).join(''):'<p>The shelf is empty. Add the book you are listening to now, and the recommendations will start from there.</p>'}
+
+function rank(base){const own=new Set(books.map(b=>norm(b.title))),bt=arr(base?.topics).map(x=>x.toLowerCase()),pos=LIB_POS[base?.id]||(Array.isArray(base?.pos)&&base.pos.length===3?base.pos.map(Number):null);
+ const taste={};books.forEach(b=>arr(b.topics).forEach(k=>{k=k.toLowerCase();taste[k]=(taste[k]||0)+((+b.rating||3)-2)}));const mx=Math.max(1,...Object.values(taste));
+ return CAT.filter(c=>!gone.has(c.id)&&!own.has(norm(c.t))).map(c=>{const k=c.k.map(x=>x.toLowerCase()),share=bt.length?k.filter(x=>bt.includes(x)).length/Math.min(bt.length,k.length):0;
+  const dist=pos&&c.s?Math.sqrt(c.s.reduce((q,v,i)=>q+(v-pos[i])**2,0))/6.93:null,direct=!!c.vs[base?.id],opp=direct?.75+(dist||0)*.25:(dist??0)*share;
+  const like=k.reduce((q,x)=>q+(taste[x]||0),0)/k.length/mx,close=share*(dist==null?.6:1-dist);
+  const score=pref.mode==='against'?opp+share*.15+like*.1:pref.mode==='deeper'?close+like*.2-(direct?.15:0):opp*.5+close*.6+like*.2;
+  return{c,share,direct,score}}).filter(r=>r.share>0||r.direct).sort((a,b)=>b.score-a.score)}
+const baseBook=()=>books.find(b=>b.id===pref.base)||[...books].sort(recent)[0];
+function picks(){document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===pref.mode));
+ $('reset').hidden=!gone.size;const base=baseBook(),sel=$('base');
+ if(document.activeElement!==sel){sel.innerHTML=[...books].sort(recent).map(b=>`<option value="${esc(b.id)}">${esc(short(b.title))}</option>`).join('');if(base)sel.value=base.id}
+ $('ask').hidden=!sample||!base;
+ if(!base){shown=[];$('picks').innerHTML=`<p class="mute">${ready?'Add a book first, then recommendations appear here.':'Recommendations appear once your books have loaded.'}</p>`;return}
+ const own=new Set(books.map(b=>norm(b.title))),found=ai&&ai.base===base.id&&ai.mode===pref.mode?(Array.isArray(ai.items)?ai.items:[]).filter(x=>x&&x.title&&!own.has(norm(x.title))&&!gone.has('ai-'+norm(x.title))).slice(0,4).map(x=>({id:'ai-'+norm(x.title),t:x.title,a:x.author,n:x.narrator,h:x.length,c:x.claim,d:x.summary,k:arr(x.topics),s:Array.isArray(x.position)?x.position:null,why:x.why,url:x.url,ai:true})):[];
+ shown=[...found,...rank(base).slice(0,4).map(r=>({...r.c,why:r.c.vs[base.id]||'Shares the topic '+r.c.k.filter(k=>arr(base.topics).some(t=>t.toLowerCase()===k.toLowerCase())).join(' and ')+' with your starting book.'}))];
+ if(!shown.length){$('picks').innerHTML='<p>None of the built-in picks match this book. '+(sample?'Ask Claude for new ones below.':'Try another starting book.')+'</p>';return}
+ const f=shown[0];$('picks').innerHTML=(base.claim&&f.c?`<div class="duel"><div><span>${esc(short(base.title))} says</span><p>${esc(base.claim)}</p></div><div><span>${esc(short(f.t))} ${pref.mode==='deeper'?'adds':'answers'}</span><p>${esc(f.c)}</p></div></div>`:'')+
+ shown.map((x,i)=>`<article class="pick ${i?'':'first'}"><div><h3>${esc(x.t)}</h3><p class="mute" style="margin-top:4px">${esc(x.a)}${x.n?'. Read by '+esc(x.n):''}${x.h?'. '+esc(x.h):''}${x.ai?'. Found by Claude':''}</p><p class="why">${esc(x.why)}</p><p>${esc(x.d)}${x.note?' '+esc(x.note):''}</p>${/^https:\/\//.test(x.url||'')?`<p><a href="${esc(x.url)}" target="_blank" rel="noopener">Check the audiobook</a></p>`:''}</div><div class="row"><button data-take="${esc(x.id)}">Add to shelf</button><button data-no="${esc(x.id)}">Not for me</button></div></article>`).join('')}
+
+function log(){if(!ready){$('log').innerHTML=`<p class="mute">${esc(fail||'Loading your books…')}</p>`;return}
+ const q=$('q').value.trim().toLowerCase(),s=$('show').value,o=$('sort').value;
+ const r=books.filter(b=>(!s||b.status===s)&&(!q||[b.title,b.author,b.summary,b.notes,...arr(b.topics)].join(' ').toLowerCase().includes(q))).sort(o==='title'||o==='author'?(a,b)=>String(a[o]).localeCompare(String(b[o])):o==='rating'?(a,b)=>(+b.rating||0)-(+a.rating||0)||recent(a,b):recent);
+ $('log').innerHTML=r.map(b=>{const p=Math.min(100,Math.max(0,+b.progress||0));return `<article class="book"><div class="when">${b.status==='finished'?(day(b.finished)?'Finished<br>'+day(b.finished):`Finished<br><button data-edit="${esc(b.id)}" data-f="f-finished">Add the date</button>`):b.status==='listening'?`${p}% heard<div class="bar"><i style="width:${p}%"></i></div>`:b.status==='next'?'Not started':`<button data-edit="${esc(b.id)}" data-f="f-status">Set status</button>`}</div>
+ <div><h3>${esc(b.title)}</h3><p class="mute" style="margin-top:4px">${esc(b.author)}. ${b.format==='book'?'Book':'Audiobook'}${+b.rating?`. Rated ${+b.rating} of 5`:''}</p><p>${esc(b.summary||'No summary yet.')}</p>${b.notes?`<p><b>Your notes:</b> ${esc(b.notes)}</p>`:''}</div><div class="row"><button data-edit="${esc(b.id)}" aria-label="Edit ${esc(b.title)}">Edit</button></div></article>`}).join('')||`<p style="padding:20px 0">${books.length?'No book matches this search.':'Nothing logged yet.'}</p>`}
+const draw=()=>{shelf();picks();log()};
+
+const F=['title','author','format','status','finished','progress','rating','topics','summary','claim','notes'];let pos=null;
+const vals=()=>Object.fromEntries(F.map(k=>[k,$('f-'+k).value]));
+const snapHot=()=>self.claude?.hot?.snapshot?.(()=>$('dlg').open?{open:1,id:editing,v:vals(),pos}:{});
+function vis(){$('w-date').hidden=$('f-status').value!=='finished';$('w-prog').hidden=$('f-status').value!=='listening'}
+function open(id,v,focus){editing=id||null;const b=v||books.find(x=>x.id===id)||{format:'audio',status:'listening'};pos=b.pos||null;
+ F.forEach(k=>$('f-'+k).value=k==='topics'?(Array.isArray(b.topics)?b.topics.join(', '):b.topics||''):b[k]??'');
+ $('dt').textContent=id?'Edit book':'Add a book';$('del').hidden=!id;$('fill').hidden=!sample;$('fillmsg').textContent='';vis();if(!$('dlg').open)$('dlg').showModal();if(focus)$(focus).focus();snapHot()}
+$('add').onclick=()=>open();$('close').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{editing=null;snapHot()});
+$('form').addEventListener('input',snapHot);
+$('f-status').onchange=()=>{if($('f-status').value==='finished'&&!$('f-finished').value&&books.find(b=>b.id===editing)?.status!=='finished')$('f-finished').value=today();vis()};
+const newId=t=>{let i=(norm(t)||'book').slice(0,60),n=i,c=2;while(books.some(b=>b.id===n))n=i+'-'+c++;return n};
+$('form').onsubmit=async e=>{e.preventDefault();const v=vals(),id=editing||newId(v.title),old=books.find(b=>b.id===id)||{},{id:_,...rest}=old;
+ const d={...rest,...v,title:v.title.trim(),topics:v.topics.split(',').map(s=>s.trim()).filter(Boolean).slice(0,12),progress:v.status==='finished'?100:v.progress===''?0:Math.min(100,Math.max(0,+v.progress||0)),rating:v.rating?+v.rating:null,finished:v.status==='finished'?v.finished:'',pos,rank:old.rank??-Date.now()};
+ $('save').disabled=true;if(await write(()=>db.doc('books/'+id).set(d),'Saved '+short(d.title)))$('dlg').close();$('save').disabled=false};
+$('del').onclick=async()=>{const b=books.find(x=>x.id===editing);if(!b)return;const{id,...d}=b;if(await write(()=>db.doc('books/'+id).delete(),'Deleted '+short(b.title),()=>write(()=>db.doc('books/'+id).set(d),'Restored')))$('dlg').close()};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset;
+ if(g.edit)open(g.edit,null,g.f);
+ if(g.m){pref.mode=g.m;keep();picks()}
+ const x=shown.find(y=>y.id===(g.take||g.no));if(!x)return;b.disabled=true;
+ if(g.take){const id=CAT.some(c=>c.id===x.id)?x.id:newId(x.t);await write(()=>db.doc('books/'+id).set({title:x.t,author:x.a||'',format:'audio',status:'next',finished:'',progress:0,rating:null,topics:arr(x.k),summary:x.d||'',claim:x.c||'',notes:'',pos:x.s||null,rank:-Date.now()}),'Added '+short(x.t),()=>write(()=>db.doc('books/'+id).delete()))}
+ else await write(()=>db.doc('dismissed/'+x.id).set({title:x.t}),'Hidden: '+short(x.t),()=>write(()=>db.doc('dismissed/'+x.id).delete()));
+ b.disabled=false});
+$('reset').onclick=()=>write(async()=>{for(const id of [...gone])await db.doc('dismissed/'+id).delete()},'Dismissed books are back');
+$('base').onchange=e=>{pref.base=e.target.value;keep();e.target.blur();picks()};
+$('sort').value=pref.sort;$('sort').onchange=e=>{pref.sort=e.target.value;keep();log()};$('q').oninput=log;$('show').onchange=log;
+
+const POS='"position":[how powerful AI is, how hopeful, how freely builders should act] each an integer -2..2, or null if the book is not about technology';
+const why=e=>e?.code==='not_granted'?'Claude is not allowed on this page yet.':e?.code==='rate_limited'?'Claude is busy or your limit is reached. Try again later.':'Claude did not return a usable answer. Try again.';
+$('fill').onclick=async()=>{const t=$('f-title').value.trim(),forId=editing;if(!t){$('fillmsg').textContent='Type a title first.';return}
+ $('fill').disabled=true;$('fillmsg').textContent='Looking the book up…';
+ try{const r=await sample.json(`Identify this real book: ${JSON.stringify({title:t,author:$('f-author').value})}. If you cannot identify it with confidence, answer {"unknown":true}. Otherwise answer with JSON only: {"title":full title,"author":string,"summary":neutral 2-3 sentence summary in English,"claim":its main argument in one plain sentence,"topics":[1-4 short topics, reuse these where they fit: AI, Big Tech, Work, Philosophy, Politics, Future, Language, Leadership, Cycling, Sport],${POS}}`,web?{webSearch:true}:{});
+  if(!$('dlg').open||editing!==forId||$('f-title').value.trim()!==t)return;
+  if(!r||r.unknown){$('fillmsg').textContent='Claude could not identify this book. Check the title or add the author.';return}
+  for(const k of['author','summary','claim'])if(!$('f-'+k).value&&r[k])$('f-'+k).value=String(r[k]);if(!$('f-topics').value)$('f-topics').value=arr(r.topics).join(', ');
+  pos=Array.isArray(r.position)&&r.position.length===3?r.position.map(n=>Math.max(-2,Math.min(2,+n||0))):null;$('fillmsg').textContent='Filled the empty fields. Check them before saving.';snapHot()}
+ catch(e){$('fillmsg').textContent=why(e)}finally{$('fill').disabled=false}};
+$('ask').onclick=async()=>{const base=baseBook();if(busy||!base)return;busy=true;const mode=pref.mode;$('ask').disabled=true;$('askmsg').textContent=web?'Claude is searching for audiobooks. This can take a minute.':'Claude is choosing audiobooks…';
+ const goal={against:'whose authors seriously DISAGREE with the starting book, including controversial positions, argued in good faith',deeper:'that go deeper into the same subject from a compatible position',mix:'half of which seriously disagree with the starting book and half of which go deeper'}[mode];
+ try{const r=await sample.json(`Recommend 4 real, published books ${goal}. Each MUST exist as an audiobook${web?'; confirm this by web search and give the page you found':''}. The listener reads English and German, either is fine. Starting book: ${JSON.stringify({title:base.title,author:base.author,argument:base.claim,topics:base.topics})}. Library with ratings, for taste: ${JSON.stringify(books.map(b=>[short(b.title),b.author,b.rating||null]))}. Never recommend these: ${JSON.stringify([...books.map(b=>b.title),...CAT.map(c=>c.t),...[...gone]])}. Leave a field empty when unsure; never guess narrator, length or URL. Answer with a JSON array only: [{"title","author","narrator","length","claim":its main argument in one sentence,"summary":1-2 sentences,"why":1-2 sentences on how it argues with or extends the starting book,"topics":[1-4],"url":https page of the audiobook,${POS}}]`,{cache:false,...(web?{webSearch:true}:{})});
+  const items=(Array.isArray(r)?r:[]).filter(x=>x&&x.title).slice(0,4);if(!items.length)throw{};
+  ai={base:base.id,mode,items};picks();$('askmsg').textContent=web?'New picks are at the top.':'New picks are at the top. Claude could not search the web here, so check that each audiobook exists.';
+  await write(()=>db.doc('picks/latest').set(JSON.parse(JSON.stringify(ai))))}
+ catch(e){$('askmsg').textContent=why(e)}finally{busy=false;$('ask').disabled=false}};
+
+draw();
+const boot=d=>{if(d?.open){open(d.id,{...d.v,pos:d.pos})}};
+if(self.claude?.hot?.ready)self.claude.hot.ready(boot);else boot(self.claude?.hot?.data);
+const off=m=>{if(!ready){fail=m;draw()}else toast(m)};
+(async()=>{const slow=setTimeout(()=>off('Your saved books cannot be reached yet. Still trying.'),10000);
+ try{db=await self.claude?.use?.('db')}catch{}
+ if(!db){clearTimeout(slow);return off('Your saved books are not available here. Open this page on claude.ai while signed in.')}
+ db.collection('books').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(slow);ready=true;fail='';books=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>(+a.rank||0)-(+b.rank||0));draw()},()=>{clearTimeout(slow);off('The connection to your saved books was lost. Reload the page.')});
+ db.collection('dismissed').onSnapshot(s=>{gone=new Set(s.docs.map(x=>x.id));picks()},()=>{});
+ db.doc('picks/latest').onSnapshot(s=>{if(s.exists){ai=s.data();picks()}},()=>{})})();
+(async()=>{try{sample=await self.claude?.use?.('sample');if(sample){try{web=!!(await sample.limits()).webSearch}catch{}$('fill').hidden=false;picks()}}catch{}})();
+}</script></body></html>
