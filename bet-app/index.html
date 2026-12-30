@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>BET Trainer</title>
-<meta name="claude:search" content="Brain Endurance Training app in German for cyclists and other endurance athletes. The person picks a pre- or post-ride session of 10 to 30 minutes and works through Stroop, psychomotor vigilance and N-back tasks, then sees accuracy, reaction time and mental fatigue. A history tracks sessions per week. Orange and plum look with large misprinted colour words. Also known as a cognitive training or mental endurance trainer.">
+<meta name="claude:search" content="Brain Endurance Training app in German for cyclists and other endurance athletes. The person runs sessions of 10 to 60 minutes with Stroop, flanker, go/no-go, AX-CPT, vigilance and N-back tasks, takes a fixed 6-minute test every two weeks, and logs fatigue and ride effort. A history shows weeks, test trends and every session, with CSV and JSON export; a knowledge page sums up the studies. Orange and plum look with misprinted colour words. Also known as a cognitive or mental endurance trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Montserrat:wght@700;800&display=swap">
 <style>
@@ -71,180 +71,338 @@ fieldset{border:0;padding:0;margin:0}legend{font:800 18px Montserrat,sans-serif;
 .ends{display:flex;justify-content:space-between;font-size:15px;color:#d8c3da;margin-top:6px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 @media(max-width:640px){.hero .in,.set,.know{grid-template-columns:minmax(0,1fr)}.hero .words{order:-1;font-size:15.5vw}.log li{grid-template-columns:minmax(0,1fr) auto}.log .rate{grid-column:1/-1;grid-row:2}.trends{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(6,minmax(0,1fr))}.row{grid-template-columns:repeat(3,minmax(0,1fr))}.row strong{grid-column:1/-1}}
+/*v2*/
+#durs{grid-template-columns:repeat(7,minmax(0,1fr))}#levels{display:none}#whens,#adj,#tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#whens span,#adj span{padding-inline:4px}#tasks span{padding-inline:6px}.wide{grid-column:1/-1}
+.hero .tst{font-size:16px;margin-top:18px}.hero .tst .link{margin:0;padding:0}.open{background:#fff;color:var(--plum);border-radius:10px;padding:14px;margin-top:18px}.open div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.open button{background:#fff;border-color:var(--plum)}.open[hidden]{display:none}
+.dim{color:#d8c3da;font-size:15px!important}.two{display:flex;gap:18px;justify-content:center}.two .dot{width:84px}.two .no{border-width:9px}
+.dot{aspect-ratio:1;border-radius:50%;background:var(--or)}.dot.no{background:none;border:14px solid var(--b)}
+#st{display:grid;place-items:center}.st-pvt,.st-gonogo{height:min(42vw,190px)}.st-nback{height:min(48vw,230px)}.st-flanker{height:110px;width:min(86vw,520px)}.st-stroop,.st-cpt{height:clamp(100px,26vw,200px)}
+.mid svg.arr{width:100%;fill:#fff}.word.pr{color:var(--or)}
+.row{grid-template-columns:minmax(0,1.1fr) repeat(4,minmax(0,1fr))}.res p{margin-top:10px}.btns.l{justify-content:flex-start}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-weight:600}.sl output{font:800 20px Montserrat,sans-serif}.sl input,.sl .ends{grid-column:1/-1}.sl .ends{margin:0;font-weight:400}
+input[type=range]{width:100%;height:44px;accent-color:var(--or);margin:0}.un{opacity:.5}
+.exp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}.exp .hint{margin:0}
+.log li{display:block;padding:0}summary{cursor:pointer;padding:14px 0;min-height:44px}summary .hint{display:block;margin:2px 0 0}details[open]{padding-bottom:18px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:6px 14px;border-bottom:1px solid var(--line);white-space:nowrap}.name{text-align:left;padding-left:0;font-weight:400}th small{font-weight:400}.scroll{overflow-x:auto}
+.flds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 16px;margin-top:16px;font-size:15px}.flds small{color:var(--soft)}.flds label{display:flex;flex-direction:column;justify-content:end}.flds input{font:600 16px Barlow,sans-serif;min-height:44px;width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 10px;margin-top:4px}[aria-invalid=true]{border-color:var(--mag)!important;outline:2px solid var(--mag)}
+.spark{width:100%;max-width:340px;margin-top:10px;overflow:visible}.spark polyline{fill:none;stroke:var(--mag);stroke-width:2}.spark circle{fill:var(--mag)}
+.cmp{display:grid;gap:16px;margin-top:16px}.cmp span{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:3px}.cmp i{height:16px;background:var(--mag);border-radius:0 4px 4px 0;flex:none}.cmp .o i{background:var(--soft)}
+.know a{color:var(--mag)}.know>div{overflow-wrap:break-word}
+@media(max-width:640px){#durs{gap:5px}#tasks{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px}.row b{font-size:18px}.row small{font-size:13px}.scroll .name{position:sticky;left:0;background:var(--field)}th,td{padding-inline:10px}.log li{padding:0}}
 </style></head><body>
 <header><div class="in"><b>BET Trainer</b><nav aria-label="Bereiche"><a href="#training">Training</a><a href="#verlauf">Verlauf</a><a href="#wissen">Wissen</a></nav></div></header>
 
 <main id="v-training">
-<section class="hero band"><div class="in"><div><h1>Ausdauertraining fürs Gehirn</h1><p id="today"></p><button class="go" id="start">Einheit starten</button><button class="link" id="try">Kurz ausprobieren</button></div>
+<section class="hero band"><div class="in"><div><h1>Ausdauertraining fürs Gehirn</h1><p id="today"></p>
+<div class="open" id="open" hidden><b id="opent"></b><div><button id="resume">Fortsetzen</button><button id="closeit">Beenden und speichern</button></div></div>
+<button class="go" id="start">Einheit starten</button><button class="link" id="try">Kurz ausprobieren</button>
+<p class="tst"><span id="testinfo"></span> <button class="link" id="test">Standardtest starten, 6 Min.</button></p></div>
 <div class="words" role="img" aria-label="Farbwörter in falscher Farbe, wie im Stroop-Test"><span style="color:var(--b)">ROT</span><span style="color:var(--y)">GRÜN</span><span style="color:var(--r)">BLAU</span><span style="color:var(--g)">GELB</span></div></div></section>
 <section class="band"><form class="in set" id="setup">
-<fieldset><legend>Wann trainierst du?</legend><div class="opts"><label><input type="radio" name="when" id="w-pre" value="pre"><span>Vor dem Training<small>Mental vorermüdet aufs Rad</small></span></label><label><input type="radio" name="when" id="w-post" value="post"><span>Nach dem Training<small>Kopfarbeit mit müden Beinen</small></span></label></div></fieldset>
+<fieldset><legend>Welches Programm?</legend><div class="opts"><label><input type="radio" name="prog" id="p-auf" value="auf"><span>Aufbau<small>Von 10 auf 30 Min., 3–4× pro Woche</small></span></label><label><input type="radio" name="prog" id="p-rad" value="rad"><span>Radstudie<small>30 Min. nach dem Rad, 5× pro Woche</small></span></label></div><p class="hint" id="proghint"></p></fieldset>
+<fieldset><legend>Wann trainierst du?</legend><div class="opts" id="whens"></div><p class="hint" id="whenhint"></p></fieldset>
 <fieldset><legend>Wie viele Minuten?</legend><div class="opts" id="durs"></div><p class="hint" id="durhint"></p></fieldset>
-<fieldset><legend>Welche Aufgaben?</legend><div class="opts" id="tasks"></div><p class="hint" id="taskhint">Die Aufgaben wechseln sich in Blöcken von höchstens 5 Minuten ab.</p></fieldset>
-<fieldset><legend>Wie schwer?</legend><div class="opts" id="levels"></div><p class="hint" id="lvhint"></p></fieldset>
+<fieldset><legend>Wie schwer?</legend><div class="opts" id="adj"></div><p class="hint" id="lvhint"></p></fieldset>
+<fieldset class="wide"><legend>Welche Aufgaben?</legend><div class="opts" id="tasks"></div><p class="hint" id="taskhint"></p></fieldset>
 </form></section></main>
 
 <main id="v-verlauf" hidden><section class="band"><div class="in"><h1 id="wk"></h1><p class="hint" id="wksub"></p><div class="weeks" id="weeks"></div></div></section>
-<section class="band tint"><div class="in"><h2>Trefferquote je Aufgabe</h2><p class="hint">Letzte zehn Einheiten, die neueste rechts. Höheres Niveau drückt die Quote zunächst.</p><div class="trends" id="trends"></div></div></section>
-<section class="band"><div class="in"><h2>Einheiten</h2><p class="hint" id="store"></p><ul class="log" id="log"></ul></div></section></main>
+<section class="band tint" data-full><div class="in"><h2>Standardtest</h2><p class="hint">Immer gleich schwer, deshalb über Wochen vergleichbar. Teste ausgeruht, zur gleichen Tageszeit und am selben Gerät. Die ersten Tests werden auch durch bloße Übung besser.</p><div class="trends" id="tests"></div></div></section>
+<section class="band" data-full><div class="in"><h2>Trefferquote im Training</h2><p class="hint">Letzte zehn Einheiten je Aufgabe, die neueste rechts. Nach einem Niveauwechsel fällt die Quote zunächst.</p><div class="trends" id="trends"></div></div></section>
+<section class="band tint" data-full><div class="in"><h2>Einheiten</h2><p class="hint" id="store" role="status"></p>
+<div class="exp"><button data-x="sessions">Einheiten als CSV</button><button data-x="trials">Rohdaten als CSV</button><button data-x="json">Alles als JSON</button><span class="hint" id="xmsg" role="status"></span></div><ul class="log" id="log"></ul></div></section></main>
 
-<main id="v-wissen" hidden><section class="band hero"><div style="max-width:1120px;margin:auto"><h1>Warum der Kopf zuerst aufgibt</h1><p>Nach dem psychobiologischen Modell von Samuele Marcora hören wir oft nicht auf, weil die Muskeln versagen, sondern weil sich die Anstrengung nicht mehr lohnend anfühlt. Diese Wahrnehmung ist real – und trainierbar.</p></div></section>
+<main id="v-wissen" hidden><section class="band hero"><div style="max-width:1120px;margin:auto"><h1>BET hilft wohl vor allem, wenn du schon müde bist</h1><p>Kopfarbeit zusätzlich zum Training senkte in den Radstudien die gefühlte Anstrengung. Sauerstoffaufnahme, Herzfrequenz und Laktat blieben gleich. Der Nutzen ist plausibel, aber noch nicht sicher belegt.</p></div></section>
 <section class="band"><div class="in know">
-<div><h2>Das zeigen die Studien</h2>
-<div class="fig"><span class="big">50</span><p>trainierte Radsportler in zwei kontrollierten Studien (Staiano, Marcora und Kollegen, 2023): Die BET-Gruppe fuhr länger und empfand gleiche Belastung als leichter.</p><span class="big">24</span><p>wenig aktive Frauen von 65 bis 78 Jahren, acht Wochen lang (Díaz-García, García-Calvo und Ring): Kognitive und körperliche Leistung stiegen stärker als mit Fitnesstraining allein.</p></div>
-<p>Sauerstoffaufnahme, Laktat und Herzfrequenz unterschieden sich bei den Radsportlern nicht. BET verändert, wie sich Belastung anfühlt, nicht die Fitness selbst. Beide Untersuchungen sind klein; die Ergebnisse lassen sich nicht ohne Weiteres übertragen.</p></div>
-<div><h2>So baust du es ein</h2><ul><li><b>Wann:</b> am besten in der Vorsaison oder im Winter, auf Rolle oder Ergometer. Im Sommer an Grundlagen- und Regenerationstagen.</li><li><b>Wie oft:</b> drei- bis viermal pro Woche, gekoppelt an normale Einheiten.</li><li><b>Wie lange:</b> mit etwa 10 Minuten beginnen, über mehrere Wochen auf 20 bis 30 steigern.</li><li><b>Wie schwer:</b> allmählich steigern.</li></ul></div>
-<div><h2>Für wen es sich lohnt</h2><ul><li>Lange Distanzen: Marathon, Brevet, Bikepacking</li><li>Zeitfahren, allein gegen die Uhr</li><li>Wenig Zeit: zusätzlicher Reiz ohne mehr Last für den Körper</li><li>Alle, deren Limit eher im Kopf als in den Beinen liegt</li><li>Ältere Sportler und Einsteiger</li></ul></div>
-<div><h2>Was BET nicht ist</h2><p>Kein Ersatz für körperliches Training, gesunde Ernährung und Schlaf. Und kein klassisches Mentaltraining: keine Visualisierung, kein Selbstgespräch, keine Meditation, sondern ein gezielter Ermüdungsreiz.</p><p class="hint">Quelle: Tim Farin, „Denksportaufgabe“, TOUR 12-2026, S. 90–93. Die fünf Niveaus, die Stufen der Dauer und die Vorschläge zur Steigerung sind Festlegungen dieser App, keine Studienprotokolle.</p></div>
+<div><h2>Die Radstudie im Detail</h2><p>50 trainierte Radsportler, sechs Wochen, fünfmal pro Woche Kopfarbeit direkt nach dem Training. Zuwachs mit BET und mit Radtraining allein:</p>
+<div class="cmp" id="cmp"></div>
+<p class="hint">Staiano u. a. 2023. Die ersten beiden Zeilen stammen aus Teilstudie 1 (26 Personen), die übrigen aus Teilstudie 2 (24 Personen). Beim 5-Minuten-Zeitfahren war der Unterschied statistisch nicht gesichert (p = 0,056).</p></div>
+<div><h2>Alle Studien zusammen</h2><div class="fig"><span class="big">0,87</span><p>Effektstärke auf die Ausdauer im ermüdeten Zustand (Yu u. a. 2026). Die zweite Übersicht kommt auf 0,82 (Wang u. a. 2026).</p><span class="big">0,21</span><p>im frischen Zustand, also klein. Wang u. a. halten den Effekt frisch für nicht gesichert.</p></div>
+<p>Die Studien sind klein und nicht verblindet, die Vertrauenswürdigkeit reicht je nach Ergebnis von sehr niedrig bis moderat. In der verwandten Forschung zu mentaler Ermüdung schrumpft der Effekt deutlich, wenn man herausrechnet, dass positive Ergebnisse häufiger veröffentlicht werden (Holgado u. a.).</p></div>
+<div><h2>Was daraus für dich folgt</h2><ul><li><b>Kopple es ans Training.</b> Kognitives Training getrennt vom Sport verbesserte die Ausdauer nicht.</li><li><b>Nach dem Rad ist am besten für Radsportler geprüft.</b> Vorher wirkte in einer Handkraft-Studie: 24 statt 12 Prozent Zuwachs.</li><li><b>Nicht vor Wettkampf oder Schlüsseleinheit.</b> Schon 10 bis 20 Minuten Kopfarbeit können die folgende Leistung senken.</li><li><b>Zähle es als Belastung.</b> Die Autoren warnen vor Überlastung. In harten Wochen kürzen oder weglassen.</li><li><b>Länger oder schwerer:</b> Beides wirkte ähnlich. 30 schwierige Minuten sparen Zeit gegenüber 60 leichten.</li><li><b>Drei bis vier Einheiten reichen möglicherweise.</b> Mehr pro Woche brachte im Vergleich der Studien keinen klaren Vorteil.</li></ul></div>
+<div><h2>Was die Werte bedeuten</h2><ul><li><b>Interferenz:</b> Wie viel länger du brauchst, wenn Wort und Farbe oder die Pfeile sich widersprechen.</li><li><b>Aussetzer:</b> Reaktionen ab 500 ms, im Standardtest ab 355 ms.</li><li><b>Tempo:</b> Mittel aus 1000 geteilt durch Reaktionszeit. Im Vigilanz-Test aussagekräftiger als die mittlere Zeit.</li><li><b>d':</b> Wie gut du Ziele von Nicht-Zielen trennst. 0 ist geraten, über 2 ist gut.</li><li><b>Zeit am Ende:</b> letztes gegen erstes Drittel. Ein Plus zeigt Ermüdung.</li></ul></div>
+<div><h2>Was BET nicht ist</h2><p>Kein Ersatz für körperliches Training, gesunde Ernährung und Schlaf. Und kein klassisches Mentaltraining: keine Visualisierung, kein Selbstgespräch, keine Meditation.</p><p class="hint">Festlegungen dieser App, keine Studienvorgaben: die fünf Niveaus und ihre Zeiten, die Regel für den Aufstieg, die Dauerstufen im Programm Aufbau und der Testabstand von 14 Tagen. Reaktionszeiten auf Handy oder Tablet sind nicht mit Laborwerten vergleichbar.</p></div>
+<div><h2>Quellen</h2><ul class="src"><li><a href="https://doi.org/10.1016/j.jsams.2023.05.008">Staiano u. a. 2023, zwei Radstudien</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13272421/">Yu u. a. 2026, Meta-Analyse</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13612342/">Wang u. a. 2026, Meta-Analyse</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/36475378/">Dallaway u. a. 2023, BET vor dem Training</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12551073">Dallaway u. a. 2025, getrenntes Training</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9786280">Dallaway u. a. 2022, akute Ermüdung</a></li><li><a href="https://link.springer.com/article/10.1007/s40279-023-01926-w">Holgado u. a. 2023, Publikationsverzerrung</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3079937">Basner und Dinges 2011, Vigilanz-Test</a></li><li>Tim Farin, „Denksportaufgabe“, TOUR 12-2026</li></ul></div>
 </div></section></main>
 
 <div id="stage" hidden role="dialog" aria-modal="true" aria-label="Trainingseinheit"><div class="top" id="top"><b id="left"></b><div class="bar"><i id="prog"></i></div><button id="pause">Pause</button></div><div id="play"></div></div>
 
 <script>
 {
+const VER='2.0';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pick=a=>a[Math.random()*a.length|0];
-const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,rnd=(x,d=0)=>x==null||!isFinite(x)?null:+x.toFixed(d);
 const med=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return Math.round(a.length%2?a[m]:(a[m-1]+a[m])/2)};
-const pc=x=>x==null?'–':Math.round(x*100)+' %',ms=x=>x==null?'–':x+' ms';
-const T={stroop:'Stroop',pvt:'Reaktion',nback:'N-Back'},SUB={stroop:'Farbe statt Wort',pvt:'Vigilanz-Test',nback:'Arbeitsgedächtnis'};
-const D=[10,15,20,25,30],LN=['Einstieg','Leicht','Mittel','Schwer','Sehr schwer'];
+const num=(x,d=0)=>x==null?'–':(+x).toLocaleString('de',{maximumFractionDigits:d}),pc=x=>x==null?'–':Math.round(x*100)+' %',ms=x=>x==null?'–':num(x)+' ms';
+const T={stroop:'Stroop',flanker:'Flanker',gonogo:'Go/No-Go',cpt:'AX-CPT',pvt:'Reaktion',nback:'N-Back'};
+const SUB={stroop:'Farbe statt Wort',flanker:'Mittlerer Pfeil',gonogo:'Tippen oder lassen',cpt:'X nur nach A',pvt:'Vigilanz-Test',nback:'Arbeitsgedächtnis'};
+const INH=['flanker','gonogo','cpt'],D=[10,15,20,25,30,45,60];
+const WH={pre:['Davor','vor dem Training'],con:['Dabei','während des Trainings'],post:['Danach','nach dem Training']};
 const COL=[['Rot','--r'],['Grün','--g'],['Blau','--b'],['Gelb','--y']];
-// Niveaus 1–5
 const P={stroop:[{w:3000,con:.4},{w:2500,con:.3},{w:2000,con:.25},{w:2200,con:.2,sw:.25},{w:1700,con:.2,sw:.35}],
-pvt:[{a:1500,b:5000},{a:2000,b:7000},{a:2000,b:8000,no:.2},{a:2000,b:10000,no:.25},{a:2000,b:10000,no:.35}],
+flanker:[{w:2000,con:.5},{w:1600,con:.4},{w:1300,con:.3},{w:1100,con:.25},{w:900,con:.2}],
+gonogo:[{w:1000,no:.3},{w:900,no:.25},{w:750,no:.2},{w:650,no:.2},{w:550,no:.15}],
+cpt:[{w:1500,d:800},{w:1300,d:1200},{w:1100,d:1600},{w:950,d:2000},{w:800,d:2600}],
+pvt:[{a:1000,b:4000},{a:1500,b:6000},{a:2000,b:8000},{a:2000,b:10000},{a:3000,b:12000}],
 nback:[{n:2,w:3000},{n:2,w:2500},{n:2,w:2000},{n:3,w:2800},{n:3,w:2200}]};
+const TEST={stroop:{w:2500,con:.5},pvt:{a:1000,b:4000,lap:355}};
 const SH=['<circle cx="50" cy="50" r="42"/>','<path d="M10 10h80v80H10z"/>','<path d="M50 6 96 90H4z"/>','<path d="M50 2 98 50 50 98 2 50z"/>','<path d="M36 6h28v30h30v28H64v30H36V64H6V36h30z"/>','<path d="M50 4l13 31 33 3-25 22 8 33-29-18-29 18 8-33L4 38l33-3z"/>','<path d="M8 28h84v44H8z"/>','<path d="M70 6A46 46 0 1 0 70 94 38 38 0 1 1 70 6z"/>'];
 
-/* ---------- Speicher: lokal, plus privates Konto-Dokument je Einheit ---------- */
-let log=ls.get('bet.log',[]),pend=ls.get('bet.pend',{}),col=null,seen=false;
-const keep=()=>{ls.set('bet.log',log);ls.set('bet.pend',pend)};
-const busy=new Set;
-async function flush(){if(!col||!seen)return;for(const id of Object.keys(pend)){if(busy.has(id))continue;busy.add(id);const v=pend[id],was=JSON.stringify(v);
-  try{v?await col.doc(id).set(v):await col.doc(id).delete();if(JSON.stringify(pend[id])===was)delete pend[id];else setTimeout(flush,50);keep()}catch{}busy.delete(id)}status()}
-function put(e){log=log.filter(x=>x.id!==e.id).concat(e).sort((a,b)=>a.t-b.t);pend[e.id]=e;keep();flush()}
-function del(id){log=log.filter(x=>x.id!==id);pend[id]=null;keep();flush();history_()}
-function status(){$('store').textContent=!log.length?'':col?(Object.keys(pend).length?'Noch nicht alles im Konto gesichert.':'Privat in deinem Konto gespeichert, auf allen Geräten.'):'Nur in diesem Browser gespeichert.'}
-(async()=>{try{const [db,u]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);const id=await u?.id();if(!db||!id)return;
-  col=db.collection('data/users/'+id);
-  col.onSnapshot(s=>{if(s.metadata?.fromCache)return;seen=true;const m={};s.docs.forEach(d=>{const v=d.data();if(v&&v.t&&v.sum){const i=d.id??v.id;m[i]={...v,id:i}}});
-    for(const k in pend)pend[k]?m[k]=pend[k]:delete m[k];
-    log=Object.values(m).sort((a,b)=>a.t-b.t);keep();flush();if(!document.activeElement?.matches('#log select'))history_();advise()},()=>{col=null;status()})}catch{col=null}status()})();
+/* ---------- Kennzahlen aus Rohdaten ----------
+   Zeile: [Block, Aufgabe, aktive ms bis Reiz, Uhrzeit-ms seit Start, Reiz, Bedingung, erwartet, Antwort, ok(1/0/-1), RT, Ausgang] */
+const COLS=['block','aufgabe','aktiv_ms','uhr_ms','reiz','bedingung','erwartet','antwort','ok','rt_ms','ausgang'];
+const cdf=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+const probit=p=>{let a=-5,b=5;for(let i=0;i<40;i++){const m=(a+b)/2;cdf(m)<p?a=m:b=m}return(a+b)/2};
+const dprime=(h,nt,f,nn)=>nt&&nn?rnd(probit((h+.5)/(nt+1))-probit((f+.5)/(nn+1)),2):null;
+function metrics(k,all,p){const a=all.filter(r=>r[1]===k&&r[8]>=0);if(!a.length)return null;
+  const ok=a.filter(r=>r[8]===1),rtOf=x=>x.map(r=>r[9]).filter(x=>x!=null);
+  // Vigilanz: alle gültigen Reaktionen zählen, sonst nur richtige
+  const v=k==='pvt'?a.filter(r=>r[9]!=null&&r[10]!=='zu früh'):ok,rt=rtOf(v),m=mean(rt),sd=rt.length>1?Math.sqrt(rt.reduce((s,x)=>s+(x-m)**2,0)/(rt.length-1)):null;
+  const n3=rt.length/3|0,t3=a.length/3|0,cnt=(f)=>a.filter(f).length,acc=x=>mean(x.map(r=>r[8]));
+  const o={n:a.length,acc:rnd(ok.length/a.length,4),rt:med(rt),rtm:rnd(m),sd:rnd(sd),cv:rnd(sd/m,3),omit:cnt(r=>r[10]==='ausgelassen'),
+    fade:n3>=5?Math.round((med(rt.slice(-n3))/med(rt.slice(0,n3))-1)*100):null,accFade:t3>=5?rnd(acc(a.slice(-t3))-acc(a.slice(0,t3)),3):null};
+  if(k==='stroop'||k==='flanker'){o.rtCon=med(rtOf(ok.filter(r=>r[5]==='gleich')));o.rtInc=med(rtOf(ok.filter(r=>r[5]==='widerspruch')));o.interf=o.rtCon&&o.rtInc?o.rtInc-o.rtCon:null;
+    if(k==='stroop'&&p?.sw)o.rtSwitch=med(rtOf(ok.filter(r=>r[5]==='rahmen')))}
+  if(k==='pvt'){o.speed=rnd(mean(rt.map(x=>1000/x)),3);o.lapses=cnt(r=>r[10]==='aussetzer'||r[10]==='ausgelassen');o.early=cnt(r=>r[10]==='zu früh')}
+  if(k==='nback'){const t=a.filter(r=>r[5]==='ziel'),f=a.filter(r=>r[5]!=='ziel');o.d=dprime(t.filter(r=>r[7]==1).length,t.length,f.filter(r=>r[7]==1).length,f.length)}
+  if(k==='gonogo'){const g=a.filter(r=>r[5]==='go'),n=a.filter(r=>r[5]==='nogo');o.comm=n.filter(r=>r[7]!=null).length;o.nogo=n.length;o.d=dprime(g.filter(r=>r[7]!=null).length,g.length,o.comm,n.length)}
+  if(k==='cpt'){const c=x=>a.filter(r=>r[5]===x),e=x=>rnd(1-acc(c(x)),3);o.errAY=c('AY').length?e('AY'):null;o.errBX=c('BX').length?e('BX'):null;o.d=dprime(c('AX').filter(r=>r[7]==1).length,c('AX').length,c('BX').filter(r=>r[7]==1).length,c('BX').length)}
+  return o}
+
+/* ---------- Speicher ----------
+   Zusammenfassung je Einheit: localStorage + Konto. Rohdaten: IndexedDB + Konto, in Teilen zu 2000 Zeilen.
+   Alles Ungesicherte bleibt markiert und wird wiederholt, bis das Konto den Empfang bestätigt. */
+const mem={raw:new Map,live:new Map};let idbBad=false;
+const idb=new Promise(r=>{try{const q=indexedDB.open('bet',1);q.onupgradeneeded=()=>{q.result.createObjectStore('raw',{keyPath:'id'});q.result.createObjectStore('live',{keyPath:'id'})};q.onsuccess=()=>r(q.result);q.onerror=q.onblocked=()=>{idbBad=true;r(null)}}catch{idbBad=true;r(null)}});
+const io=async(st,mode,f)=>{const d=await idb;if(!d)return null;return new Promise((res,rej)=>{const t=d.transaction(st,mode),q=f(t.objectStore(st));t.oncomplete=()=>res(q?.result);t.onerror=t.onabort=()=>rej(t.error)})};
+const iput=async(st,o)=>{mem[st].set(o.id,o);try{await io(st,'readwrite',s=>s.put(o));if(!idbBad)mem[st].delete(o.id)}catch{idbBad=true}};
+const iget=async(st,id)=>mem[st].get(id)??await io(st,'readonly',s=>s.get(id)).catch(()=>null);
+const iall=async st=>[...(await io(st,'readonly',s=>s.getAll()).catch(()=>null)||[]),...mem[st].values()];
+const idel=async(st,id)=>{mem[st].delete(id);try{await io(st,'readwrite',s=>s.delete(id))}catch{}};
+
+// Einträge der ersten App-Version lesen, ohne sie umzuschreiben
+const norm=e=>{if(e.v>=2)return e;const sum={};for(const k in e.sum)sum[k]={lv:e.lv,...e.sum[k]};
+  return{...e,v:2,old:true,type:'train',sum,pre:{},post:e.mental!=null?{demand:e.mental*10}:{},ride:e.ride!=null&&typeof e.ride!='object'?{rpe:e.ride}:e.ride||{}}};
+let log=ls.get('bet.log',[]).map(norm),pend=ls.get('bet.pend',{}),uid=null,db=null,col=null,seen=false,full_=false,fail=null,rawOpen=0,timer=0,acct='warte';
+const keep=()=>{const a=ls.set('bet.log',log),b=ls.set('bet.pend',pend);full_=!(a&&b)};
+const rawCol=()=>db.collection('data/users/'+uid+'/lists/raw');
+let running=false,again=false;
+async function flush(){if(running){again=true;return}if(!col||!seen)return status();running=true;let bad=null;
+  try{for(const r of (await iall('raw')).filter(r=>!r.sync)){const{id,sync,...v}=r;await rawCol().doc(id).set(v);
+      if(log.some(e=>e.id===r.sid))await iput('raw',{...r,sync:1})}
+    for(const id of Object.keys(pend)){const v=pend[id],was=JSON.stringify(v);
+      if(v&&!v.del)await col.doc(id).set(v);else{for(let i=0;i<(v?.del||0);i++)await rawCol().doc(id+'-'+i).delete();await col.doc(id).delete()}
+      if(JSON.stringify(pend[id])===was)delete pend[id];keep()}}catch(e){bad=e?.code||'unavailable'}
+  running=false;fail=bad;clearTimeout(timer);if(again){again=false;return flush()}
+  if(bad&&bad!=='quota_exceeded'&&bad!=='revoked')timer=setTimeout(flush,2e4+Math.random()*1e4);status()}
+addEventListener('online',()=>flush());
+function put(e){log=log.filter(x=>x.id!==e.id).concat(e).sort((a,b)=>a.t-b.t);pend[e.id]=e;keep();return flush()}
+async function del(id){const e=log.find(x=>x.id===id),n=e?.raw?.parts||0;log=log.filter(x=>x.id!==id);pend[id]={del:n};keep();for(let i=0;i<n;i++)await idel('raw',id+'-'+i);flush();history_();advise()}
+async function status(){rawOpen=(await iall('raw')).filter(r=>!r.sync).length;const p=Object.keys(pend).length,n=log.reduce((s,e)=>s+(e.raw?.n||0),0);
+  const base=`${num(log.length)} ${log.length===1?'Einheit':'Einheiten'} mit ${num(n)} einzelnen Reaktionen. `;
+  const s=full_||idbBad?'Der Browser-Speicher ist voll oder gesperrt. '+(col&&!p&&!rawOpen?'Im Konto ist alles gesichert.':'Bitte jetzt exportieren und dieses Fenster offen lassen.')
+    :!log.length?'':fail==='quota_exceeded'?'Der Kontospeicher ist voll. Neue Daten liegen nur in diesem Browser, bitte exportieren.'
+    :!col?acct==='warte'?'Verbindung zum Konto wird geprüft. Bis dahin liegt alles in diesem Browser.':'Nur in diesem Browser gespeichert. Sichere wichtige Daten per Export.'
+    :p||rawOpen||!seen?'Noch nicht alles im Konto bestätigt. Es liegt sicher in diesem Browser und wird automatisch nachgereicht.'
+    :'Vollständig und privat in deinem Konto gesichert, auf allen Geräten.';
+  $('store').textContent=(log.length?base:'')+s;$('store').dataset.ok=+!!(col&&seen&&!p&&!rawOpen)}
+function listen(){col=db.collection('data/users/'+uid);
+  col.onSnapshot(s=>{if(s.metadata?.fromCache)return;seen=true;acct='ja';const m={};s.docs.forEach(d=>{const v=d.data();if(v&&v.t&&v.sum)m[d.id]=norm({...v,id:d.id})});
+    for(const k in pend)pend[k]&&!pend[k].del?m[k]=norm(pend[k]):delete m[k];
+    log=Object.values(m).sort((a,b)=>a.t-b.t);keep();redraw();advise();if(Object.keys(pend).length||rawOpen)flush();else status()},
+  e=>{col=null;seen=false;acct='nein';status();if(e?.code==='unavailable')setTimeout(listen,3e4)})}
+(async()=>{await status();try{const[d,u]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);db=d;uid=await u?.id();if(db&&uid)return listen()}catch{}acct='nein';status()})();
 
 /* ---------- Vorschlag ---------- */
 const mon=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
-const avg=e=>{const a=Object.values(e.sum).map(x=>x.acc).filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y)/a.length:null};
-const full=()=>log.filter(e=>e.done);
-let cfg=Object.assign({when:'pre',tasks:['stroop','pvt','nback'],min:0,lv:0},ls.get('bet.cfg',{}));
-function sugg(){const f=full(),l=f.at(-1);let lv=1;if(l){const a=avg(l);lv=Math.max(1,Math.min(5,l.lv+(a>=.9?1:a<.65?-1:0)))}return{min:D[Math.min(4,f.length/6|0)],lv,l}}
-function advise(){const s=sugg(),wk=log.filter(e=>+mon(e.t)===+mon(Date.now())).length,min=cfg.min||s.min,lv=cfg.lv||s.lv;
-  $('today').textContent=(wk?`Diese Woche schon ${wk} von 3 bis 4 Einheiten. `:'Drei- bis viermal pro Woche, gekoppelt an dein normales Training. ')+`Jetzt dran: ${min} Minuten ${cfg.when=='pre'?'vor':'nach'} dem Training, Niveau ${lv}.`;
-  for(const e of document.querySelectorAll('[name=min]'))e.checked=+e.value===min;
-  for(const e of document.querySelectorAll('[name=lv]'))e.checked=+e.value===lv;
-  const n=full().length,i=D.indexOf(s.min);
-  $('durhint').textContent=`Vorschlag: ${s.min} Minuten.`+(i<4?` Nach ${(i+1)*6-n} weiteren vollen Einheiten ${D[i+1]}.`:'');
-  $('lvhint').textContent=`Vorschlag: Niveau ${s.lv} (${LN[s.lv-1]}). `+(s.l?`Letztes Mal ${pc(avg(s.l))} richtig auf Niveau ${s.l.lv}.`:'Ab 90 % Treffern geht es eine Stufe höher.')}
+const train=()=>log.filter(e=>e.type==='train'),counts=e=>e.type==='train'&&(e.done||e.min>=10);
+const old=ls.get('bet.cfg',{});
+let cfg=Object.assign({prog:'auf',when:old.when||null,tasks:old.tasks?.length&&old.tasks.length<3?old.tasks:null,min:0,adj:0},ls.get('bet.cfg2',{}));
+function level(k){const h=train().filter(e=>e.sum[k]?.n>=20),l=h.at(-1)?.sum[k],b=h.at(-2)?.sum[k];if(!l)return{lv:1};
+  let lv=l.lv,why='';if(l.acc>=.9&&b?.lv===l.lv&&b.acc>=.9){lv++;why='hoch'}else if(l.acc<.7){lv--;why='runter'}
+  return{lv:Math.max(1,Math.min(5,lv)),why,last:l}}
+function plan(){const f=train().filter(e=>e.done),rad=cfg.prog==='rad';
+  const lastUse=k=>train().filter(e=>e.sum[k]).at(-1)?.t||0,auto=rad?[[...INH].sort((a,b)=>lastUse(a)-lastUse(b))[0]]:['stroop','pvt','nback'];
+  const smin=rad?30:D[Math.min(4,f.length/6|0)],tasks=cfg.tasks||auto,lv={};for(const k of tasks)lv[k]=Math.max(1,Math.min(5,level(k).lv+cfg.adj));
+  return{when:cfg.when||'post',min:cfg.min||smin,smin,tasks,auto,lv,goal:rad?5:3,n:f.length}}
+function advise(){const p=plan(),wk=log.filter(e=>counts(e)&&+mon(e.t)===+mon(Date.now())).length,i=D.indexOf(p.smin);
+  $('today').textContent=`Jetzt dran: ${p.min} Minuten ${WH[p.when][1]} mit ${p.tasks.map(k=>T[k]).join(', ').replace(/, ([^,]*)$/,' und $1')}. `+(wk?`Diese Woche geschafft: ${wk} von ${p.goal}.`:`Ziel: ${p.goal===3?'drei bis vier':'fünf'} Einheiten pro Woche.`);
+  $('p-'+cfg.prog).checked=true;$('w-'+p.when).checked=true;$('a'+cfg.adj).checked=true;
+  for(const e of document.querySelectorAll('[name=min]'))e.checked=+e.value===p.min;for(const k in T)$('t-'+k).checked=p.tasks.includes(k);
+  $('proghint').textContent=cfg.prog==='rad'?'Wie in Teilstudie 2 mit Radsportlern: jeden Tag eine andere Hemmungs-Aufgabe, 30 Minuten, langsam schwerer. Anspruchsvoll, besser erst nach dem Aufbau.':'Zum Einsteigen, mit den drei Aufgaben aus dem TOUR-Artikel.';
+  $('whenhint').textContent={post:'Bei Radsportlern am besten geprüft.',pre:'Nicht vor Wettkampf oder Schlüsseleinheit: Die Vorermüdung kann deine Leistung senken.',con:'Nur auf der Rolle oder dem Ergometer, bei lockerem Tempo. Nie auf der Straße.'}[p.when];
+  $('durhint').textContent=`Vorschlag: ${p.smin} Minuten.`+(cfg.prog==='auf'&&i<4?` Nach ${(i+1)*6-p.n} weiteren vollen Einheiten ${D[i+1]}.`:'');
+  const d=train().at(-1)?.post?.demand;
+  $('lvhint').textContent=p.tasks.map(k=>`${T[k]} Niveau ${p.lv[k]}`).join(', ')+'. Zweimal über 90 % heißt eine Stufe höher, unter 70 % eine tiefer.'+(d!=null&&d<40?' Zuletzt war es für deinen Kopf wenig fordernd: Versuch „Schwerer“.':'');
+  $('taskhint').textContent=(cfg.tasks?'Eigene Auswahl. ':'Vorschlag des Programms. ')+'Flanker, Go/No-Go und AX-CPT kamen in der Radstudie zum Einsatz.';
+  const t=log.filter(e=>e.type==='test'&&e.done).at(-1),age=t?Math.floor((Date.now()-t.t)/864e5):null;
+  $('testinfo').textContent=!t?'Miss vor dem ersten Training deinen Ausgangswert.':age>=14?`Letzter Test vor ${age} Tagen, ein neuer ist fällig.`:`Nächster Test in ${14-age} ${14-age===1?'Tag':'Tagen'}.`}
+$('whens').innerHTML=Object.entries(WH).map(([k,w])=>`<label><input type="radio" name="when" id="w-${k}" value="${k}"><span>${w[0]}</span></label>`).join('');
 $('durs').innerHTML=D.map(d=>`<label><input type="radio" name="min" id="d-${d}" value="${d}"><span>${d}</span></label>`).join('');
+$('adj').innerHTML=[[-1,'Leichter'],[0,'Automatisch'],[1,'Schwerer']].map(([v,l])=>`<label><input type="radio" name="adj" id="a${v}" value="${v}"><span>${l}</span></label>`).join('');
 $('tasks').innerHTML=Object.keys(T).map(k=>`<label><input type="checkbox" name="task" id="t-${k}" value="${k}"><span>${T[k]}<small>${SUB[k]}</small></span></label>`).join('');
-$('levels').innerHTML=LN.map((l,i)=>`<label><input type="radio" name="lv" id="l-${i+1}" value="${i+1}" aria-label="Niveau ${i+1}, ${l}"><span>${i+1}</span></label>`).join('');
-$('w-'+cfg.when).checked=true;for(const k of cfg.tasks)$('t-'+k).checked=true;
 $('setup').onsubmit=e=>e.preventDefault();
-$('setup').onchange=e=>{const t=e.target;if(t.name=='when')cfg.when=t.value;if(t.name=='min')cfg.min=+t.value===sugg().min?0:+t.value;if(t.name=='lv')cfg.lv=+t.value===sugg().lv?0:+t.value;
-  if(t.name=='task'){const a=Object.keys(T).filter(k=>$('t-'+k).checked);if(!a.length){t.checked=true;$('taskhint').textContent='Mindestens eine Aufgabe muss gewählt bleiben.'}else cfg.tasks=a}
-  ls.set('bet.cfg',cfg);advise()};
+$('setup').onchange=e=>{const t=e.target;let warn=false;if(t.name==='prog')cfg={prog:t.value,when:t.value==='rad'?'post':cfg.when,tasks:null,min:0,adj:0};if(t.name==='when')cfg.when=t.value;if(t.name==='adj')cfg.adj=+t.value;
+  if(t.name==='min')cfg.min=+t.value===plan().smin?0:+t.value;
+  if(t.name==='task'){const a=Object.keys(T).filter(k=>$('t-'+k).checked);if(!a.length)warn=true;else cfg.tasks=a.join()===[...plan().auto].join()?null:a}
+  ls.set('bet.cfg2',cfg);advise();if(warn)$('taskhint').textContent='Mindestens eine Aufgabe muss gewählt bleiben.'};
 
 /* ---------- Einheit ---------- */
-let S=null,R=null,raf=0,last=0,lock=null;
-const play=$('play');
-function begin(probe){const s=sugg(),min=probe?cfg.tasks.length/2:cfg.min||s.min,rounds=probe?1:Math.ceil(min/cfg.tasks.length/5),blocks=[];
-  for(let i=0;i<rounds;i++)blocks.push(...cfg.tasks);
-  S={probe,when:cfg.when,min,lv:cfg.lv||s.lv,blocks,len:min*6e4/blocks.length,i:0,el:0,bel:0,tr:[],view:'intro'};open_();intro()}
-function open_(){$('stage').hidden=false;document.body.style.overflow='hidden';navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{})}
-function close_(){cancelAnimationFrame(raf);S=R=null;$('stage').hidden=true;document.body.style.overflow='';lock?.release?.().catch(()=>{});lock=null;advise();history_();$('start').focus()}
+let S=null,R=null,raf=0,last=0,lock=null,saveAt=0,auto=0;
+const play=$('play'),tab=(()=>{try{return sessionStorage.betTab??=Math.random().toString(36).slice(2)}catch{return Math.random().toString(36)}})();
+const wall=()=>Date.now()-S.t,ev=(k,v)=>S&&S.ev.push([Math.round(S.act),wall(),k,v??'']);
+const live=()=>{if(S&&!S.probe&&S.view!=='res'&&S.rows.length)return iput('live',{id:'live',tab,at:Date.now(),S:JSON.parse(JSON.stringify(S))})};
+function begin(type){const p=plan(),probe=type==='probe',test=type==='test',tasks=test?['stroop','pvt']:p.tasks,min=test?6:probe?tasks.length/2:p.min,rounds=probe||test?1:Math.ceil(min/tasks.length/10),blocks=[];
+  for(let i=0;i<rounds;i++)blocks.push(...tasks);const t=Date.now(),par={},lv={};for(const k of tasks){lv[k]=test?0:p.lv[k];par[k]=test?TEST[k]:P[k][p.lv[k]-1]}
+  S={v:2,id:'s'+t+Math.random().toString(36).slice(2,6),t,type:test?'test':'train',probe,when:p.when,prog:cfg.prog,min,lv,par,blocks,len:min*6e4/blocks.length,i:0,el:0,bel:0,act:0,rows:[],ev:[],slow:0,frames:0,inp:{},pre:{},view:'pre'};
+  open_();probe?intro():checkin()}
+const wake=()=>navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{});
+function open_(){$('stage').hidden=false;document.body.style.overflow='hidden';wake()}
+function close_(){cancelAnimationFrame(raf);clearInterval(auto);if(S)idel('live','live');S=R=null;$('stage').hidden=true;document.body.style.overflow='';lock?.release?.().catch(()=>{});lock=null;advise();history_();$('start').focus()}
 function hud(){const tot=S.len*S.blocks.length,l=Math.max(0,Math.ceil((tot-S.el)/1e3));$('left').textContent=`${l/60|0}:${String(l%60).padStart(2,'0')}`;$('prog').style.width=Math.min(100,S.el/tot*100)+'%'}
+const sl=(id,q,lo,hi,v,max=100)=>`<div class="sl"><label for="${id}">${q}</label><output id="${id}-o">${v??'–'}</output><input type="range" id="${id}" min="0" max="${max}" step="${max===100?5:1}" value="${v??max/2}" class="${v==null?'un':''}"><div class="ends"><span>${lo}</span><span>${hi}</span></div></div>`;
+function sliders(root,cb){for(const e of root.querySelectorAll('input[type=range]')){const set=()=>{e.classList.remove('un');$(e.id+'-o').textContent=e.value};e.addEventListener('input',set);e.addEventListener('change',()=>{set();cb(e.id.split('-')[1],+e.value)});
+  // Auch ein Tipp genau auf die Mitte zählt als Antwort
+  e.addEventListener('pointerup',()=>{if(e.classList.contains('un')){set();cb(e.id.split('-')[1],+e.value)}})}}
+function checkin(){S.view='pre';$('top').hidden=true;play.innerHTML=`<div class="res"><div><h1>${S.type==='test'?'Standardtest':'Vor dem Start'}</h1><p>${S.type==='test'?'Drei Minuten Stroop, drei Minuten Reaktion, immer gleich schwer.':'Zwei Angaben, damit du später siehst, was die Einheit mit dir macht.'}</p></div>${sl('q-fat','Wie müde ist dein Kopf gerade?','gar nicht','maximal',S.pre.fat)}${sl('q-mot','Wie motiviert bist du?','gar nicht','extrem',S.pre.mot,4)}<div class="btns l"><button class="go" id="next">Weiter</button><button id="quit">Abbrechen</button></div></div>`;
+  sliders(play,(k,v)=>S.pre[k]=v);$('next').onclick=()=>intro();$('quit').onclick=close_;$('next').focus()}
 const RULE={stroop:p=>`Tippe auf die Farbe, in der das Wort gedruckt ist. Was da steht, ignorierst du.${p.sw?' Ausnahme: Hat das Wort einen Rahmen, zählt das geschriebene Wort.':''}`,
-pvt:p=>`Warte, bis die orange Scheibe erscheint, und tippe dann so schnell du kannst. Nicht zu früh.${p.no?' Beim blauen Ring tippst du nicht.':''}`,
-nback:p=>`Ist dieses Symbol das gleiche wie ${p.n==2?'zwei':'drei'} Schritte zuvor? Antworte bei jedem Symbol. Die ersten ${p.n==2?'zwei':'drei'} merkst du dir nur.`};
-const KEY={stroop:'Tastatur: 1 bis 4',pvt:'Tastatur: Leertaste',nback:'Tastatur: ← gleich, → anders'};
-const pic=k=>k=='stroop'?'<div class="word" style="color:var(--b);font-size:72px">ROT</div>':k=='pvt'?'<div class="pad" style="background:none;margin:0"><div class="dot" style="width:110px"></div></div>':`<div style="display:flex;gap:14px">${[2,0,2].map(i=>`<svg viewBox="0 0 100 100" style="width:64px">${SH[i]}</svg>`).join('')}</div>`;
-function intro(){cancelAnimationFrame(raf);R=null;S.view='intro';const k=S.blocks[S.i];hud();$('top').hidden=false;$('pause').hidden=true;
-  play.innerHTML=`<div class="mid">${pic(k)}<h2>${T[k]}</h2><p>${RULE[k](P[k][S.lv-1])}</p><p style="font-size:15px;color:#d8c3da">Block ${S.i+1} von ${S.blocks.length} · ${KEY[k]}</p><div class="btns"><button class="go" id="gob">${S.bel?'Weiter':'Los'}</button><button id="quit">${S.el?'Einheit beenden':'Abbrechen'}</button></div></div>`;
-  $('gob').onclick=run;$('quit').onclick=()=>S.el>=6e4||S.probe&&S.tr.length?finish(false):close_();$('gob').focus()}
-function run(){const k=S.blocks[S.i];S.view='run';$('pause').hidden=false;R={k,p:P[k][S.lv-1],ph:'cd',t:3000,seq:[]};
-  if(k=='stroop')play.innerHTML=`<div class="mid"><div id="st"></div><div class="fb" id="fb"></div></div><div class="ans">${COL.map((c,i)=>`<button data-a="${i}">${c[0]}</button>`).join('')}</div>`;
-  if(k=='pvt')play.innerHTML='<div class="pad" data-a="0"><div id="st" style="height:min(42vw,190px)"></div><div class="fb" id="fb"></div></div>';
-  if(k=='nback')play.innerHTML='<div class="mid"><div id="st" style="height:min(48vw,230px)"></div><div class="fb" id="fb"></div></div><div class="ans"><button data-a="1">Gleich</button><button data-a="0">Anders</button></div>';
-  last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+flanker:()=>'Wohin zeigt der mittlere Pfeil? Die Pfeile daneben ignorierst du.',
+gonogo:()=>'Tippe bei der orangen Scheibe so schnell du kannst. Beim blauen Ring tippst du nicht.',
+cpt:()=>'Es kommen immer zwei Buchstaben nacheinander. Tippe „Ziel“ nur, wenn auf ein A ein X folgt. Sonst tippst du beim zweiten Buchstaben „Anders“.',
+pvt:()=>'Warte, bis die orange Scheibe erscheint, und tippe dann so schnell du kannst. Nicht zu früh.',
+nback:p=>`Ist dieses Symbol das gleiche wie ${p.n===2?'zwei':'drei'} Schritte zuvor? Antworte bei jedem Symbol. Die ersten ${p.n===2?'zwei':'drei'} merkst du dir nur.`};
+const KEY={stroop:'Tastatur: 1 bis 4',flanker:'Tastatur: ← und →',gonogo:'Tastatur: Leertaste',cpt:'Tastatur: ← Ziel, → anders',pvt:'Tastatur: Leertaste',nback:'Tastatur: ← gleich, → anders'};
+const arrows=s=>`<svg class="arr" viewBox="0 0 500 100" role="img" aria-label="Pfeile">${[...s].map((c,i)=>`<path transform="translate(${i*100+50} 50) scale(${c==='<'?-1:1} 1)" d="M-38-11h40v-24L40 0 2 35V11h-40z"/>`).join('')}</svg>`;
+const pic=k=>({stroop:'<div class="word" style="color:var(--b);font-size:72px">ROT</div>',flanker:`<div style="width:280px">${arrows('<<><<')}</div>`,gonogo:'<div class="two"><div class="dot"></div><div class="dot no"></div></div>',cpt:'<div class="word" style="font-size:64px;padding:0">A&ensp;X</div>',pvt:'<div class="two"><div class="dot"></div></div>',nback:`<div class="two">${[2,0,2].map(i=>`<svg viewBox="0 0 100 100" style="width:64px">${SH[i]}</svg>`).join('')}</div>`}[k]);
+function intro(paused){cancelAnimationFrame(raf);clearInterval(auto);R=null;S.view='intro';const k=S.blocks[S.i];hud();$('top').hidden=false;$('pause').hidden=true;
+  play.innerHTML=`<div class="mid">${pic(k)}<h2>${paused?'Pause: ':''}${T[k]}</h2><p>${RULE[k](S.par[k])}</p><p class="dim">Block ${S.i+1} von ${S.blocks.length}${S.type==='test'?'':', Niveau '+S.lv[k]}. ${KEY[k]}</p><div class="btns"><button class="go" id="gob">${paused?'Weiter':'Los'}</button><button id="quit">${S.rows.length?'Beenden':'Abbrechen'}</button></div><p class="dim" id="cnt" style="min-height:24px"></p></div>`;
+  $('gob').onclick=run;$('quit').onclick=()=>S.rows.length?finish(false):close_();$('gob').focus();
+  // Zwischen Blöcken geht es von selbst weiter, damit die Belastung nicht abreißt
+  if(S.i&&!paused&&!document.hidden){let n=10;const f=()=>{$('cnt').textContent=`Weiter in ${n}`;if(n--<=0)run()};f();auto=setInterval(f,1e3)}}
+const two=(a,b)=>`<div class="ans"><button data-a="1">${a}</button><button data-a="0">${b}</button></div>`;
+function run(){clearInterval(auto);if(!S)return;const k=S.blocks[S.i];S.view='run';$('pause').hidden=false;R={k,p:S.par[k],ph:'cd',t:3000,seq:[],on:-1e9};ev('start',S.i);
+  const mid='<div class="mid"><div id="st"></div><div class="fb" id="fb"></div></div>';
+  play.innerHTML=k==='pvt'||k==='gonogo'?'<div class="pad" data-a="1"><div id="st"></div><div class="fb" id="fb"></div></div>':mid+(k==='stroop'?`<div class="ans">${COL.map((c,i)=>`<button data-a="${i}">${c[0]}</button>`).join('')}</div>`:k==='flanker'?two('← Links','Rechts →'):k==='cpt'?two('Ziel','Anders'):two('Gleich','Anders'));
+  $('st').className='st-'+k;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
 const fb=(s,c)=>{const e=$('fb');e.textContent=s;e.style.color=c||'#fff'};
-function rec(ok,rt,x){S.tr.push({k:R.k,ok:ok?1:0,rt:rt==null?null:Math.round(rt),b:S.i,x})}
+function rec(r,ok,rt,out){S.rows.push([S.i,R.k,R.onA,R.onW,R.stim,R.cond,R.exp,r,ok,rt==null?null:Math.round(rt),out])}
 function gap(t){R.ph='gap';R.t=t;$('st').innerHTML=''}
-function nextGap(first){R.k=='pvt'?gap(R.p.a+Math.random()*(R.p.b-R.p.a)):gap(first?300:R.k=='stroop'?450:350)}
-function show(now){const p=R.p;fb('');R.ph='stim';R.on=now;R.ans=null;
-  if(R.k=='stroop'){let w=Math.random()*4|0,c=Math.random()<p.con?w:(w+1+(Math.random()*3|0))%4;if(w==R.lw&&c==R.lc){c=(c+1)%4}R.lw=w;R.lc=c;const f=p.sw&&Math.random()<p.sw;R.right=f?w:c;R.t=p.w;
-    $('st').innerHTML=`<div class="word ${f?'fr':''}" style="color:var(${COL[c][1]})">${COL[w][0].toUpperCase()}</div>`}
-  if(R.k=='pvt'){R.no=!!p.no&&Math.random()<p.no;R.t=R.no?1200:2500;$('st').innerHTML=`<div class="dot ${R.no?'no':''}"></div>`}
-  if(R.k=='nback'){const q=R.seq,b=q[q.length-p.n];let s;if(b!=null&&Math.random()<.35)s=b;else do s=Math.random()*8|0;while(s===b);q.push(s);R.warm=b==null;R.right=+(s===b);R.t=p.w;
-    $('st').innerHTML=`<svg viewBox="0 0 100 100" role="img" aria-label="Symbol ${s+1}">${SH[s]}</svg>`;if(R.warm)fb('Merken');play.querySelectorAll('.ans button').forEach(x=>x.disabled=R.warm)}}
-function tick(now){if(!S||!R)return;const dt=Math.min(250,Math.max(0,now-last));last=now;R.t-=dt;
-  if(R.ph=='cd'){const n=Math.ceil(R.t/1e3);if(n!==R.n){R.n=n;fb(n>0?`Los in ${n}`:'')}if(R.t<=0)nextGap(true)}
-  else{S.el+=dt;S.bel+=dt;hud();
-    if(R.ph!='stim'&&S.bel>=S.len||S.bel>=S.len+3000)return endBlock();
-    if(R.ph=='gap'&&R.t<=0)show(now);
-    else if(R.ph=='stim'){if(R.k=='nback'&&now-R.on>R.p.w*.6&&!R.off){R.off=1;$('st').innerHTML=''}
-      if(R.t<=0){if(R.k=='nback'){if(!R.warm&&R.ans==null){rec(0,null,'miss');fb('Zu spät')}R.off=0;nextGap()}
-        else if(R.k=='pvt'&&R.no){rec(1,null,'no');nextGap()}else{rec(0,null,'miss');nextGap();fb('Zu spät')}}}}
+function nextGap(){const k=R.k,p=R.p;if(k==='pvt'){R.isi=Math.round(p.a+Math.random()*(p.b-p.a));gap(R.isi)}else gap(k==='gonogo'?500+Math.random()*700:k==='flanker'?400+Math.random()*400:k==='nback'?350:k==='cpt'?600:450)}
+function paint(h){$('st').innerHTML=h}
+function show(now){const p=R.p,k=R.k;fb('');R.ph='stim';R.on=now;R.ans=null;R.onA=Math.round(S.act);R.onW=wall();
+  if(k==='stroop'){let w=Math.random()*4|0,c=Math.random()<p.con?w:(w+1+(Math.random()*3|0))%4;if(w===R.lw&&c===R.lc){const same=w===c;w=(w+1)%4;c=same?w:c===w?(c+1)%4:c}R.lw=w;R.lc=c;const f=!!p.sw&&Math.random()<p.sw;
+    R.exp=f?w:c;R.t=p.w;R.stim=COL[w][0]+'/'+COL[c][0];R.cond=f?'rahmen':w===c?'gleich':'widerspruch';paint(`<div class="word ${f?'fr':''}" style="color:var(${COL[c][1]})">${COL[w][0].toUpperCase()}</div>`)}
+  if(k==='flanker'){const m=Math.random()<.5?'<':'>',con=Math.random()<p.con,o=con?m:m==='<'?'>':'<';R.stim=o+o+m+o+o;R.cond=con?'gleich':'widerspruch';R.exp=m==='<'?1:0;R.t=p.w;paint(arrows(R.stim))}
+  if(k==='gonogo'){const no=Math.random()<p.no;R.stim=no?'Ring':'Scheibe';R.cond=no?'nogo':'go';R.exp=no?null:1;R.t=p.w;paint(`<div class="dot ${no?'no':''}"></div>`)}
+  if(k==='pvt'){R.stim='ISI '+R.isi;R.cond='reiz';R.exp=1;R.t=5000;paint('<div class="dot"></div>')}
+  if(k==='cpt'){const x=Math.random(),c=x<.7?'AX':x<.8?'AY':x<.9?'BX':'BY',B=()=>pick([...'BDEFGHLNPRS']);R.cue=c[0]==='A'?'A':B();R.probe=c[1]==='X'?'X':B();R.stim=R.cue+'-'+R.probe;R.cond=c;R.exp=+(c==='AX');R.ph='cue';R.t=500+p.d;R.off=0;paint(`<div class="word">${R.cue}</div>`)}
+  if(k==='nback'){const q=R.seq,b=q[q.length-p.n];let s;if(b!=null&&Math.random()<.35)s=b;else do s=Math.random()*8|0;while(s===b);q.push(s);R.warm=b==null;R.stim=s;R.cond=R.warm?'merken':s===b?'ziel':'anders';R.exp=R.warm?null:+(s===b);R.t=p.w;R.off=0;
+    paint(`<svg viewBox="0 0 100 100" role="img" aria-label="Symbol ${s+1}">${SH[s]}</svg>`);if(R.warm)fb('Merken');play.querySelectorAll('.ans button').forEach(x=>x.disabled=R.warm)}}
+function tick(now){if(!S||!R)return;const raw=Math.max(0,now-last),dt=Math.min(250,raw);last=now;S.frames++;if(raw>50)S.slow++;R.t-=dt;
+  if(R.ph==='cd'){const n=Math.ceil(R.t/1e3);if(n!==R.n){R.n=n;fb(n>0?`Los in ${n}`:'')}if(R.t<=0)nextGap()}
+  else{S.el+=dt;S.bel+=dt;S.act+=dt;hud();if(now-saveAt>1e4){saveAt=now;live()}
+    if(R.ph==='gap'){if(S.bel>=S.len)return endBlock();if(R.t<=0)show(now);else if(R.k==='pvt'&&R.isi-R.t>1000&&$('fb').textContent)fb('')}
+    else if(R.ph==='cue'){if(!R.off&&R.t<=R.p.d){R.off=1;paint('')}if(R.t<=0){R.ph='stim';R.on=now;R.onA=Math.round(S.act);R.onW=wall();R.t=R.p.w;paint(`<div class="word pr">${R.probe}</div>`)}}
+    else{if(R.k==='nback'&&!R.off&&R.p.w-R.t>R.p.w*.6){R.off=1;paint('')}
+      if(R.t<=0){let m='';if(R.k==='nback'){if(R.warm)rec(null,-1,null,'merken');else if(R.ans==null){rec(null,0,null,'ausgelassen');m='Zu spät'}}
+        else if(R.k==='gonogo'&&R.exp==null)rec(null,1,null,'zurückgehalten');else{rec(null,0,null,'ausgelassen');m='Zu spät'}nextGap();if(m)fb(m)}}}
   raf=requestAnimationFrame(tick)}
-function answer(a,ts){if(!R||!S||S.view!='run'||R.ph=='cd')return;const now=performance.now(),rt=Math.max(1,(ts>0&&ts<=now&&now-ts<500?ts:now)-R.on);
-  const good='#7be3a4',bad='#ffa79f';
-  if(R.k=='pvt'){if(R.ph=='gap'){if(R.on&&now-R.on<900&&R.hit)return;rec(0,null,'early');nextGap();fb('Zu früh',bad);R.on=now;R.hit=1;return}
-    if(R.no){rec(0,null,'no');nextGap();fb('Blau: nicht tippen',bad)}else{rec(rt<=500,rt,rt>500?'lapse':'hit');nextGap();fb(Math.round(rt)+' ms',rt<=500?good:bad)}R.on=now;R.hit=1;return}
-  if(R.ph!='stim')return;
-  if(R.k=='nback'){if(R.warm||R.ans!=null)return;R.ans=a;rec(a==R.right,rt);fb(a==R.right?'Richtig':'Falsch',a==R.right?good:bad);return}
-  const ok=a==R.right;rec(ok,rt);nextGap();fb(ok?'Richtig':'Falsch',ok?good:bad)}
-function endBlock(){S.i++;S.el=S.i*S.len;S.bel=0;S.i>=S.blocks.length?finish(true):intro()}
-function pause(){if(S?.view!='run')return;intro();play.querySelector('h2').textContent='Pause: '+T[S.blocks[S.i]]}
-function stats(k){const a=S.tr.filter(t=>t.k==k);if(!a.length)return null;
-  // Vergleich erstes/letztes Drittel nur, wenn beide genug gültige Reaktionen haben
-  const v=a.filter(t=>t.rt&&(t.ok||k=='pvt')).map(t=>t.rt),n=v.length/3|0;
-  return{n:a.length,acc:a.filter(t=>t.ok).length/a.length,rt:med(v),fade:n>=5?Math.round((med(v.slice(-n))/med(v.slice(0,n))-1)*100):null}}
-function finish(done){cancelAnimationFrame(raf);R=null;const sum={};for(const k of new Set(S.blocks)){const s=stats(k);if(s)sum[k]=s}
-  if(!Object.keys(sum).length)return close_();
-  const t=Date.now();S.view='res';S.out={id:'s'+t+Math.random().toString(36).slice(2,6),t,when:S.when,lv:S.lv,plan:S.min,min:Math.round(S.el/6e3)/10,done,sum,mental:null,ride:null};
-  if(!S.probe)put(S.out);result()}
-function result(){const o=S.out;$('top').hidden=true;
-  play.innerHTML=`<div class="res"><div><h1>${S.probe?'Probelauf fertig':o.done?'Einheit geschafft':'Einheit vorzeitig beendet'}</h1><p style="margin-top:10px">${S.probe?'Wird nicht gespeichert.':`${o.min.toLocaleString('de')} Minuten auf Niveau ${o.lv}, gespeichert. `+(o.when=='pre'?'Jetzt aufs Rad: Dein Kopf ist vorermüdet, die Leistung rufst du trotzdem ab.':'Kopf und Beine haben jetzt Pause verdient.')}</p></div>
-  <div>${Object.entries(o.sum).map(([k,s])=>`<div class="row"><strong>${T[k]}</strong><span><b>${pc(s.acc)}</b><small>${k=='pvt'?'unter 500 ms':'richtig'}</small></span><span><b>${ms(s.rt)}</b><small>Reaktionszeit</small></span><span><b>${s.fade==null?'–':(s.fade>0?'+':'')+s.fade+' %'}</b><small>Zeit am Ende</small></span></div>`).join('')}<p style="font-size:15px;color:#d8c3da">„Zeit am Ende“ vergleicht das letzte mit dem ersten Drittel. Ein Plus heißt: Du wurdest langsamer.</p></div>
-  ${S.probe?'':`<div><h3 id="mq">Wie anstrengend war das für den Kopf?</h3><div class="nums" role="group" aria-labelledby="mq">${[...Array(11).keys()].map(i=>`<button data-m="${i}" aria-pressed="${o.mental===i}">${i}</button>`).join('')}</div><div class="ends"><span>gar nicht</span><span>maximal</span></div>${o.when=='pre'?'<p style="margin-top:12px;font-size:15px;color:#d8c3da">Wie hart sich die Fahrt anfühlte, trägst du danach im Verlauf ein.</p>':''}</div>`}
+function answer(a,ts,inp){if(!R||!S||S.view!=='run')return;S.inp[inp]=(S.inp[inp]||0)+1;if(R.ph==='cd')return ev('antwort im Countdown',a);
+  const now=performance.now(),at=ts>0&&ts<=now&&now-ts<500?ts:now,rt=Math.max(1,at-R.on),good='#7be3a4',bad='#ffa79f';
+  if(R.k==='pvt'){const early=()=>{rec(a,0,null,'zu früh');R.last=now;nextGap();fb('Zu früh',bad)};
+    if(R.ph==='gap'){if(now-(R.last??-1e9)<900)return ev('doppelt',a);R.onA=Math.round(S.act);R.onW=wall();R.stim='ISI '+R.isi;R.cond='ohne Reiz';R.exp=null;return early()}
+    if(rt<100)return early();const lap=rt>=(R.p.lap||500);rec(a,lap?0:1,rt,lap?'aussetzer':'treffer');R.last=now;nextGap();return fb(ms(Math.round(rt)),lap?bad:good)}
+  if(R.ph!=='stim')return ev(R.ph==='cue'?'antwort auf Hinweis':'antwort ohne Reiz',a);
+  if(R.k==='nback'){if(R.warm||R.ans!=null)return ev('zusätzliche Antwort',a);R.ans=a;const ok=a===R.exp;rec(a,+ok,rt,ok?'richtig':'falsch');return fb(ok?'Richtig':'Falsch',ok?good:bad)}
+  const ok=a===R.exp;rec(a,+ok,rt,ok?'richtig':'falsch');nextGap();fb(ok?R.k==='gonogo'?'':'Richtig':R.exp==null?'Nicht tippen':'Falsch',ok?good:bad)}
+function endBlock(){ev('blockende',S.i);S.i++;S.el=S.i*S.len;S.bel=0;if(S.i>=S.blocks.length)return finish(true);intro();live()}
+function pause(why){if(S?.view!=='run')return;if(R.ph==='stim'&&R.ans==null&&!R.warm)ev('Reiz abgebrochen',R.stim);ev('pause',why);intro(true);live()}
+const line=r=>r.map(x=>x??'').join(';');
+async function finish(done){cancelAnimationFrame(raf);clearInterval(auto);R=null;const s=S,sum={};for(const k of new Set(s.blocks)){const m=metrics(k,s.rows,s.par[k]);if(m)sum[k]={lv:s.lv[k],...m}}
+  if(!s.rows.length)return close_();s.view='res';const N=2000,parts=Math.ceil(s.rows.length/N);
+  s.out={v:2,app:VER,id:s.id,t:s.t,end:Date.now(),tz:-new Date(s.t).getTimezoneOffset(),type:s.type,prog:s.prog,when:s.when,plan:s.min,min:rnd(s.act/6e4,1),done,blocks:s.blocks,par:s.par,sum,pre:s.pre,post:{},ride:{},
+    pauses:s.ev.filter(e=>e[2]==='pause').length,extra:s.ev.filter(e=>/antwort|doppelt/i.test(e[2])).length,
+    tech:{input:s.inp,screen:innerWidth+'x'+innerHeight,fps:s.act>1e3?Math.round(s.frames/s.act*1e3):null,slow:s.slow},raw:s.probe?null:{n:s.rows.length,parts}};
+  result();if(s.probe)return;
+  for(let i=0;i<parts;i++)await iput('raw',{id:s.id+'-'+i,sid:s.id,part:i,cols:COLS.join(';'),rows:s.rows.slice(i*N,i*N+N).map(line),events:i?[]:s.ev.map(line),sync:0});
+  // Schon gegebene Antworten auf der Ergebnisseite nicht überschreiben
+  put(s.out);idel('live','live')}
+const extra=(k,m)=>k==='pvt'?[num(m.speed,2),'Tempo']:k==='stroop'||k==='flanker'?[ms(m.interf),'Interferenz']:[num(m.d,1),"d'"];
+const sg=x=>x==null?'–':(x>0?'+':'')+x+' %';
+function result(){const s=S,o=s.out;$('top').hidden=true;
+  play.innerHTML=`<div class="res"><div><h1>${s.probe?'Probelauf fertig':o.type==='test'?o.done?'Test fertig':'Test abgebrochen':o.done?'Einheit geschafft':'Einheit vorzeitig beendet'}</h1><p>${s.probe?'Ein Probelauf wird nicht gespeichert.':`${num(o.min,1)} Minuten, ${num(o.raw.n)} Reaktionen gespeichert. `+(o.type==='test'?'':o.when==='pre'?'Trage nach der Fahrt im Verlauf ein, wie hart sie sich anfühlte.':'')}</p></div>
+  <div>${Object.entries(o.sum).map(([k,m])=>{const x=extra(k,m);return`<div class="row"><strong>${T[k]}</strong><span><b>${pc(m.acc)}</b><small>${k==='pvt'?'ohne Fehler':'richtig'}</small></span><span><b>${ms(m.rt)}</b><small>Reaktionszeit</small></span><span><b>${x[0]}</b><small>${x[1]}</small></span><span><b>${sg(m.fade)}</b><small>Zeit am Ende</small></span></div>`}).join('')}<p class="dim">Ein Plus bei „Zeit am Ende“ heißt: Du wurdest im letzten Drittel langsamer.</p></div>
+  ${s.probe?'':sl('q-fat','Wie müde ist dein Kopf jetzt?','gar nicht','maximal',o.post.fat)+sl('q-demand','Wie viel Denken und Konzentration war nötig?','sehr wenig','sehr viel',o.post.demand)+sl('q-effort','Wie sehr musstest du dich anstrengen?','gar nicht','maximal',o.post.effort)+sl('q-frust','Wie frustriert warst du?','gar nicht','sehr',o.post.frust)}
   <div><button class="go" id="fin">Fertig</button></div></div>`;
-  play.querySelector('.nums')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.out={...S.out,mental:+b.dataset.m};put(S.out);play.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  sliders(play,(k,v)=>{const c=log.find(x=>x.id===s.id)||s.out;s.out={...c,post:{...s.out.post,[k]:v}};if(log.some(x=>x.id===s.id))put(s.out)});
   $('fin').onclick=close_;$('stage').scrollTop=0}
-play.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&R){e.preventDefault();answer(+b.dataset.a,e.timeStamp)}});
-addEventListener('keydown',e=>{if($('stage').hidden)return;if(e.key=='Escape')return pause();
-  if(e.key=='Tab'){const f=[...$('stage').querySelectorAll('button:not(:disabled)')].filter(b=>b.offsetParent),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length]?.focus();return}
-  if(!R||e.repeat||document.activeElement==$('pause'))return;const k=e.key;let a=null;
-  if(R.k=='stroop'&&k>='1'&&k<='4')a=k-1;if(R.k=='pvt'&&k==' ')a=0;if(R.k=='nback')a=k=='ArrowLeft'?1:k=='ArrowRight'?0:null;
-  if(a!=null){e.preventDefault();answer(a,e.timeStamp)}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(S&&S.view!='res')navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{})});
-$('pause').onclick=pause;$('start').onclick=()=>begin(false);$('try').onclick=()=>begin(true);
+play.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&R){e.preventDefault();answer(+b.dataset.a,e.timeStamp,e.pointerType||'pointer')}});
+addEventListener('keydown',e=>{if($('stage').hidden)return;if(e.key==='Escape')return pause('Taste');
+  if(e.key==='Tab'){const f=[...$('stage').querySelectorAll('button:not(:disabled),input')].filter(b=>b.offsetParent),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length]?.focus();return}
+  if(!R||e.repeat||document.activeElement===$('pause'))return;const k=e.key;let a=null;
+  if(R.k==='stroop'){if(k>='1'&&k<='4')a=k-1}else if(R.k==='pvt'||R.k==='gonogo'){if(k===' ')a=1}else a=k==='ArrowLeft'?1:k==='ArrowRight'?0:null;
+  if(a!=null){e.preventDefault();if(R.k==='nback'&&R.warm)return ev('antwort beim Merken',a);answer(a,e.timeStamp,'taste')}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S?.view==='intro'&&auto){clearInterval(auto);if($('cnt'))$('cnt').textContent=''}pause('App verlassen');live()}else{if(S&&S.view!=='res')wake();flush()}});
+addEventListener('pagehide',()=>live());
+$('pause').onclick=()=>pause('Knopf');$('start').onclick=()=>begin('train');$('try').onclick=()=>begin('probe');$('test').onclick=()=>begin('test');
+
+// Nach Absturz oder geschlossenem Fenster: angefangene Einheit anbieten
+let left=null;
+async function orphan(){const l=await iget('live','live');if(!l||S)return;if(log.some(e=>e.id===l.S.id))return idel('live','live');if(l.tab!==tab&&Date.now()-l.at<3e4)return setTimeout(orphan,31e3);
+  left=l.S;$('opent').textContent=`Angefangene Einheit von ${new Date(left.t).toLocaleString('de',{weekday:'short',hour:'2-digit',minute:'2-digit'})}, ${num(left.act/6e4,1)} von ${left.min} Minuten.`;$('open').hidden=false}
+const take=()=>{S=left;left=null;$('open').hidden=true;open_()};
+$('resume').onclick=()=>{take();ev('wieder aufgenommen');intro(true)};$('closeit').onclick=()=>{take();finish(false)};
 
 /* ---------- Verlauf ---------- */
-const sel=(e,f,l)=>`<label>${l}<select id="${f}-${esc(e.id)}" data-f="${f}" data-id="${esc(e.id)}"><option value="">–</option>${[...Array(11).keys()].map(i=>`<option ${e[f]===i?'selected':''}>${i}</option>`).join('')}</select></label>`;
-function history_(){const m0=mon(Date.now()),wk=[];for(let i=7;i>=0;i--){const d=new Date(m0);d.setDate(d.getDate()-7*i);wk.push({d,n:log.filter(e=>+mon(e.t)===+d).length})}
-  const n=wk[7].n,mx=Math.max(4,...wk.map(w=>w.n));
-  $('wk').textContent=log.length?`${n} ${n==1?'Einheit':'Einheiten'} diese Woche`:'Noch keine Einheit';
-  $('wksub').textContent=!log.length?'Nach deiner ersten Einheit siehst du hier Wochen, Trefferquoten und jede Einheit einzeln.':n<3?`Noch ${3-n} bis zum Wochenziel von drei. Einheiten pro Woche, ab Montag:`:'Wochenziel erreicht. Einheiten pro Woche, ab Montag:';
-  for(const e of document.querySelectorAll('#v-verlauf section+section,#weeks'))e.hidden=!log.length,e.style.display=log.length?'':'none';
+const openL=new Set;let dirty=false;
+const redraw=()=>{if($('log').contains(document.activeElement)&&document.activeElement.matches('input'))dirty=true;else history_()};
+$('log').addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!$('log').contains(document.activeElement)){dirty=false;history_()}},150));
+const F=[['pre','fat','Kopf müde vorher',100],['pre','mot','Motivation',4],['post','fat','Kopf müde nachher',100],['post','demand','Denkaufwand',100],['post','effort','Anstrengung',100],['post','frust','Frust',100],['ride','rpe','Fahrt: Anstrengung',10],['ride','min','Fahrt: Minuten',1440],['ride','watt','Fahrt: Ø Watt',2000],['ride','hr','Fahrt: Ø Puls',250]];
+const ML=[['n','Reaktionen',num],['acc','Richtig',pc],['rt','Median',ms],['sd','Streuung',ms],['interf','Interferenz',ms],['speed','Tempo',x=>num(x,2)],['lapses','Aussetzer',num],['early','Zu früh',num],['comm','Fehltipps',num],['d',"d'",x=>num(x,1)],['omit','Ausgelassen',num],['fade','Zeit am Ende',sg]];
+function spark(v,f){if(v.length<2)return'<p class="hint">Ab dem zweiten Test siehst du hier den Verlauf.</p>';const a=v.map(x=>x[1]),lo=Math.min(...a),hi=Math.max(...a),X=i=>8+i*284/(v.length-1),Y=x=>hi===lo?40:70-(x-lo)/(hi-lo)*58;
+  return`<svg class="spark" viewBox="0 0 300 80" role="img" aria-label="${v.map(x=>f(x[1])).join(', ')}"><polyline points="${v.map((x,i)=>X(i)+','+Y(x[1])).join(' ')}"/>${v.map((x,i)=>`<g><title>${new Date(x[0]).toLocaleDateString('de')}: ${f(x[1])}</title><circle cx="${X(i)}" cy="${Y(x[1])}" r="12" fill="transparent" stroke="none"/><circle cx="${X(i)}" cy="${Y(x[1])}" r="4.5"/></g>`).join('')}</svg>`}
+function history_(){const m0=mon(Date.now()),goal=plan().goal,wk=[];for(let i=7;i>=0;i--){const d=new Date(m0);d.setDate(d.getDate()-7*i);wk.push({d,n:log.filter(e=>counts(e)&&+mon(e.t)===+d).length})}
+  const n=wk[7].n,mx=Math.max(goal,4,...wk.map(w=>w.n));
+  $('wk').textContent=log.length?`${n} ${n===1?'Einheit':'Einheiten'} diese Woche`:'Noch keine Einheit';
+  $('wksub').textContent=!log.length?'Nach deiner ersten Einheit siehst du hier Wochen, Testwerte und jede Einheit mit allen Kennzahlen.':(n<goal?`Noch ${goal-n} bis zum Wochenziel. `:'Wochenziel erreicht. ')+'Es zählen volle Einheiten und Abbrüche ab 10 Minuten.';
+  for(const e of document.querySelectorAll('[data-full],#weeks'))e.style.display=log.length?'':'none';
   $('weeks').innerHTML=wk.map(w=>{const s=w.d.getDate()+'.'+(w.d.getMonth()+1)+'.';return`<div title="Woche ab ${s}: ${w.n}"><b>${w.n||''}</b><i style="height:${w.n/mx*130}px"></i><u>${s}</u></div>`}).join('');
-  $('trends').innerHTML=Object.keys(T).map(k=>{const a=log.filter(e=>e.sum[k]).slice(-10),l=a.at(-1);return`<div><h3>${T[k]}</h3>${l?`<div class="big">${pc(l.sum[k].acc)}</div><p class="hint" style="margin:0">zuletzt, bei ${ms(l.sum[k].rt)}</p><div class="trend">${a.map(e=>`<i style="height:${e.sum[k].acc*100}%" title="${new Date(e.t).toLocaleDateString('de')}: ${pc(e.sum[k].acc)}, ${ms(e.sum[k].rt)}, Niveau ${+e.lv}"></i>`).join('')}</div>`:'<p class="hint">Noch nicht trainiert</p>'}</div>`}).join('');
-  $('log').innerHTML=[...log].reverse().slice(0,100).map(e=>`<li><div><b>${new Date(e.t).toLocaleDateString('de',{weekday:'short',day:'numeric',month:'long'})}</b>, ${new Date(e.t).toLocaleTimeString('de',{hour:'2-digit',minute:'2-digit'})}<div class="hint" style="margin:0">${(+e.min).toLocaleString('de')} Min. ${e.when=='pre'?'vor':'nach'} dem Training, Niveau ${+e.lv}${e.done?'':', abgebrochen'}<br>${Object.keys(T).filter(k=>e.sum[k]).map(k=>T[k]+' '+pc(e.sum[k].acc)).join(', ')}</div></div><div class="rate">${sel(e,'mental','Kopf')}${sel(e,'ride','Fahrt')}<span class="hint" style="margin:0">Anstrengung 0–10</span></div><button data-del="${esc(e.id)}">Löschen</button></li>`).join('');status()}
-$('log').addEventListener('change',e=>{const d=e.target.dataset,x=log.find(y=>y.id===d.id);if(x)put({...x,[d.f]:e.target.value===''?null:+e.target.value})});
+  const te=log.filter(e=>e.type==='test'&&e.done);
+  $('tests').innerHTML=[['Stroop-Reaktionszeit','stroop','rt',ms,'niedriger ist besser'],['Stroop-Interferenz','stroop','interf',ms,'niedriger ist besser'],['Tempo im Vigilanz-Test','pvt','speed',x=>num(x,2),'höher ist besser']].map(([l,k,m,f,b])=>{const v=te.filter(e=>e.sum[k]?.[m]!=null).map(e=>[e.t,e.sum[k][m]]);
+    return`<div><h3>${l}</h3>${v.length?`<div class="big">${f(v.at(-1)[1])}</div><p class="hint" style="margin:0">${v.length>1?'Ausgangswert '+f(v[0][1])+', ':''}${b}</p>${spark(v,f)}`:'<p class="hint">Noch kein Test</p>'}</div>`}).join('');
+  $('trends').innerHTML=Object.keys(T).map(k=>{const a=train().filter(e=>e.sum[k]).slice(-10),l=a.at(-1)?.sum[k];return l?`<div><h3>${T[k]}</h3><div class="big">${pc(l.acc)}</div><p class="hint" style="margin:0">zuletzt auf Niveau ${+l.lv}, bei ${ms(l.rt)}</p><div class="trend">${a.map(e=>`<i style="height:${e.sum[k].acc*100}%" title="${new Date(e.t).toLocaleDateString('de')}: ${pc(e.sum[k].acc)}, ${ms(e.sum[k].rt)}, Niveau ${+e.sum[k].lv}"></i>`).join('')}</div></div>`:''}).join('')||'<p class="hint">Noch kein Training</p>';
+  $('log').innerHTML=[...log].reverse().slice(0,150).map(e=>{const ks=Object.keys(T).filter(k=>e.sum[k]),id=esc(e.id),ml=ML.filter(m=>ks.some(k=>e.sum[k][m[0]]!=null)),df=e.pre.fat!=null&&e.post.fat!=null?e.post.fat-e.pre.fat:null;
+    return`<li><details data-id="${id}" ${openL.has(e.id)?'open':''}><summary><b>${new Date(e.t).toLocaleString('de',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b><span class="hint">${e.type==='test'?'Standardtest':num(e.min,1)+' Min. '+(WH[e.when]?.[1]||'')}${e.done?'':', abgebrochen'}. ${ks.map(k=>T[k]+' '+pc(e.sum[k].acc)).join(', ')}${df!=null?`. Müdigkeit ${df>0?'+':''}${df}`:''}</span></summary>
+    <div class="scroll"><table><thead><tr><th class="name">Kennzahl</th>${ks.map(k=>`<th>${T[k]}${e.type==='test'?'':'<br><small>Niveau '+(+e.sum[k].lv)+'</small>'}</th>`).join('')}</tr></thead><tbody>${ml.map(m=>`<tr><td class="name">${m[1]}</td>${ks.map(k=>`<td>${m[2](e.sum[k][m[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="flds">${F.filter(f=>e.type==='train'||f[0]!=='ride').map(f=>`<label>${f[2]} <small>0–${f[3]}</small><input type="number" inputmode="numeric" min="0" max="${f[3]}" id="f-${id}-${f[0]}-${f[1]}" data-g="${f[0]}" data-f="${f[1]}" value="${e[f[0]]?.[f[1]]!=null?esc(e[f[0]][f[1]]):''}"></label>`).join('')}</div>
+    <p class="hint">${e.old?'Aus der ersten App-Version, ohne Rohdaten.':`${num(e.raw?.n)} Rohdaten-Zeilen, ${num(e.pauses)} ${e.pauses===1?'Pause':'Pausen'}, ${num(e.extra)} zusätzliche Antworten.`}</p><button data-del="${id}">Löschen</button></details></li>`}).join('');status()}
+$('log').addEventListener('toggle',e=>{const i=e.target.dataset.id;e.target.open?openL.add(i):openL.delete(i)},true);
+$('log').addEventListener('change',e=>{const t=e.target,x=log.find(y=>y.id===t.closest('details').dataset.id);if(!x)return;let v=t.value===''?null:+t.value;if(v!=null&&(v<0||v>+t.max)){t.setAttribute('aria-invalid','true');return}t.removeAttribute('aria-invalid');put({...x,[t.dataset.g]:{...x[t.dataset.g],[t.dataset.f]:v}});advise()});
 $('log').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.ok)return del(b.dataset.del);b.dataset.ok=1;b.textContent='Sicher löschen?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Löschen'}},4000)});
 
-function route(){const v=['training','verlauf','wissen'].includes(location.hash.slice(1))?location.hash.slice(1):'training';for(const k of['training','verlauf','wissen'])$('v-'+k).hidden=k!=v;
-  document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+/* ---------- Export ---------- */
+async function rawOf(e){const out=[];for(let i=0;i<(e.raw?.parts||0);i++){let r=await iget('raw',e.id+'-'+i);if(!r&&col){const s=await rawCol().doc(e.id+'-'+i).get();r=s.exists?s.data():null}if(r)out.push(r)}return{rows:out.flatMap(r=>r.rows),events:out.flatMap(r=>r.events||[])}}
+let dl=null;window.claude?.use?.('downloads').then(d=>dl=d,()=>{});
+async function save(name,data){if(dl)return dl.save({filename:name,data});if(window.claude)throw 0;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+const cell=x=>{x=x==null?'':typeof x==='number'?String(x).replace('.',','):String(x);return/[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+document.querySelector('.exp').addEventListener('click',async ev_=>{const x=ev_.target.dataset.x;if(!x)return;const say=s=>$('xmsg').textContent=s;say('Wird vorbereitet …');
+  try{const day=new Date().toLocaleDateString('sv'),raws={};let miss=0;if(x!=='sessions')for(const e of log){raws[e.id]=await rawOf(e);if(e.raw&&raws[e.id].rows.length!==e.raw.n)miss++}
+    let data;if(x==='json')data=JSON.stringify({app:VER,exportiert:new Date().toISOString(),spalten:COLS,ereignis_spalten:['aktiv_ms','uhr_ms','ereignis','wert'],einheiten:log.map(e=>({...e,rohdaten:raws[e.id].rows,ereignisse:raws[e.id].events}))},null,1);
+    else if(x==='trials')data='\ufeff'+['einheit','start',...COLS].join(';')+'\n'+log.flatMap(e=>raws[e.id].rows.map(r=>e.id+';'+new Date(e.t).toISOString()+';'+r)).join('\n');
+    else{const keys=['lv','n','acc','rt','rtm','sd','cv','rtCon','rtInc','rtSwitch','interf','speed','lapses','early','omit','comm','nogo','errAY','errBX','d','fade','accFade'];
+      data='\ufeff'+['einheit','start','ende','typ','programm','zeitpunkt','geplant_min','aktiv_min','vollstaendig','pausen',...F.map(f=>f[0]+'_'+f[1]),'aufgabe',...keys].join(';')+'\n'+log.flatMap(e=>Object.keys(e.sum).map(k=>[e.id,new Date(e.t).toISOString(),e.end?new Date(e.end).toISOString():'',e.type,e.prog,e.when,e.plan,e.min,+!!e.done,e.pauses,...F.map(f=>e[f[0]]?.[f[1]]),k,...keys.map(m=>e.sum[k][m])].map(cell).join(';'))).join('\n')}
+    await save(`bet-${x==='sessions'?'einheiten':x==='trials'?'rohdaten':'alles'}-${day}.${x==='json'?'json':'csv'}`,data);say(miss?`Exportiert. Bei ${miss} Einheiten fehlen Rohdaten auf diesem Gerät.`:'Exportiert.')}
+  catch{say('Der Export hat nicht geklappt oder wurde abgebrochen.')}});
+
+$('cmp').innerHTML=[['Fahrzeit bei 65 % Leistung, ermüdet',17.1,2.8],['Fahrzeit bei 80 % Leistung, frisch',11.4,3.4],['20-Min.-Zeitfahren in Watt, ermüdet',5.5,1.6],['5-Min.-Zeitfahren in Watt, frisch',2.5,1.8]].map(([l,a,b])=>`<div><b>${l}</b>${[[a,'mit BET',''],[b,'ohne','o']].map(([v,t,c])=>`<span class="${c}"><i style="width:${v/17.1*62}%"></i>+${num(v,1)} % ${t}</span>`).join('')}</div>`).join('');
+function route(){const h=location.hash.slice(1),v=['training','verlauf','wissen'].includes(h)?h:'training';for(const k of['training','verlauf','wissen'])$('v-'+k).hidden=k!==v;
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
 addEventListener('hashchange',route);route();advise();history_();
 // Laufende Einheit übersteht eine neue Seitenversion und kommt pausiert zurück
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
-const back=d=>{if(d?.S&&!S){S=d.S;open_();S.view=='res'?result():intro()}};
+const back=d=>{if(d?.S?.v===2&&!S){S=d.S;open_();S.view==='res'&&S.out?result():S.view==='pre'?checkin():intro(true)}else orphan()};
 hot?.ready?hot.ready(back):back(hot?.data);
 }
 </script></body></html>
