@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>BET Trainer</title>
+<meta name="claude:search" content="Brain Endurance Training app in German for cyclists and other endurance athletes. The person picks a pre- or post-ride session of 10 to 30 minutes and works through Stroop, psychomotor vigilance and N-back tasks, then sees accuracy, reaction time and mental fatigue. A history tracks sessions per week. Orange and plum look with large misprinted colour words. Also known as a cognitive training or mental endurance trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Montserrat:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a0d1e);--ink:light-dark(#2a0f2e,#f8edf4);--soft:light-dark(#6d5570,#c3adc4);--line:light-dark(#e2d6e2,#43294a);--field:light-dark(#fbf3f0,#261529);
+--or:#f6924a;--plum:#2a0f2e;--mag:light-dark(#b81a4c,#ff7a9f);--on:light-dark(#fff,#2a0f2e);--r:#ff5648;--g:#37c871;--b:#5c9dff;--y:#ffd42a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Montserrat,system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(23px,3vw,30px)}h3{font-size:18px}p{margin:0;max-width:66ch}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(24px,4vw,52px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.in{max-width:1120px;margin:auto}
+button,select{font:600 16px/1.2 Barlow,system-ui,sans-serif;color:inherit;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);padding:8px 14px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.go{background:var(--mag);color:var(--on);border-color:transparent;font-size:18px;min-height:54px;padding-inline:26px}
+.link{border:0;background:none;text-decoration:underline;text-underline-offset:3px;padding-inline:4px}
+header{background:var(--or);color:var(--plum);padding:max(10px,env(safe-area-inset-top,0px)) max(5vw,16px) 0}
+header .in{display:flex;gap:6px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header b{font:800 19px Montserrat,sans-serif}nav{display:flex}
+nav a{color:inherit;text-decoration:none;font-weight:600;padding:12px 11px 9px;border-bottom:4px solid transparent}nav a[aria-current]{border-color:var(--plum)}
+.hero{background:var(--or);color:var(--plum)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;align-items:center}
+.hero p{margin-top:12px;font-size:18px}.hero .go{background:var(--plum);color:#fff;margin-top:22px}.hero .link{margin-top:22px;margin-left:10px}
+.hero :focus-visible{outline-color:var(--plum)}
+.words{background:var(--plum);border-radius:18px;padding:.32em .3em;font:800 clamp(44px,8.6vw,104px)/.98 Montserrat,sans-serif;display:grid}
+.words span:nth-child(even){text-align:right}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 48px}
+fieldset{border:0;padding:0;margin:0}legend{font:800 18px Montserrat,sans-serif;padding:0;margin-bottom:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{position:relative;flex:1 1 auto;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:block;border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;text-align:center;font-weight:600}
+.opts small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.opts input:checked+span{background:var(--mag);border-color:var(--mag);color:var(--on)}.opts input:checked+span small{color:inherit}
+.opts input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+#durs,#levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}#durs span,#levels span{padding-inline:4px}
+.hint{color:var(--soft);font-size:15px;margin-top:9px}
+.tint{background:var(--field)}
+.weeks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px 10px;margin-top:22px;height:190px;position:relative}
+.weeks div{display:flex;flex-direction:column;justify-content:end;align-items:center;font-size:14px;color:var(--soft);cursor:default}
+.weeks i{width:min(100%,34px);background:var(--mag);border-radius:4px 4px 0 0;display:block}.weeks b{color:var(--ink)}
+.weeks u{text-decoration:none;border-top:1px solid var(--soft);width:calc(100% + 10px);text-align:center;padding-top:5px;height:28px}
+.trends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:22px}
+.big{font-size:38px;margin-top:6px}.trend{display:flex;align-items:end;gap:2px;height:84px;border-bottom:1px solid var(--soft);margin-top:12px}
+.trend i{flex:0 1 24px;background:var(--mag);border-radius:4px 4px 0 0;min-height:2px}
+.log{list-style:none;padding:0;margin:18px 0 0}.log li{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:10px 24px;align-items:center}
+.rate{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:15px}.rate select{margin-left:6px}
+.know{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px}.know p,.know ul{margin-top:10px}.know ul{padding-left:20px}.know li{margin-bottom:6px}
+.fig{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;margin-top:18px;align-items:center}.fig .big{margin:0;color:var(--mag);font-size:46px}
+#stage{position:fixed;inset:0;z-index:9;background:var(--plum);color:#fff;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));user-select:none;-webkit-user-select:none;overflow:auto;color-scheme:dark}
+#stage[hidden]{display:none}#stage button{background:#44244a;border-color:#7b5781;color:#fff}#stage .go{background:var(--or);color:var(--plum);border-color:transparent}
+#stage :focus-visible{outline-color:#fff}
+.top{display:flex;gap:14px;align-items:center;width:100%;max-width:760px;margin:0 auto}.top[hidden]{display:none}.top b{font-variant-numeric:tabular-nums}
+.bar{flex:1;height:6px;border-radius:3px;background:#553559;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--or)}
+#play{flex:1;width:100%;max-width:760px;margin:auto;display:flex;flex-direction:column;min-height:300px}
+.mid{flex:1;display:grid;place-content:center;place-items:center;text-align:center;gap:16px;padding:16px 0}
+.mid p{font-size:19px;max-width:44ch}
+.word{font:800 clamp(56px,17vw,132px)/1 Montserrat,sans-serif;padding:.18em .22em;border:5px solid transparent;border-radius:16px}.word.fr{border-color:#fff}
+.fb{height:28px;font-weight:600;font-size:18px}.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#stage .ans button{min-height:clamp(64px,11vh,92px);font-size:21px}
+#stage .ans button:disabled{opacity:.35;cursor:default}
+.pad{flex:1;border-radius:18px;background:#38193d;display:grid;place-content:center;place-items:center;gap:12px;margin:14px 0 0;touch-action:manipulation;cursor:pointer}
+.pad .dot{width:min(42vw,190px);aspect-ratio:1;border-radius:50%;background:var(--or)}.pad .no{background:none;border:14px solid var(--b)}
+.mid svg{width:min(48vw,230px);height:auto;fill:var(--or)}
+.res{width:100%;max-width:680px;margin:auto;padding:24px 0;display:grid;gap:24px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:4px 12px;border-top:1px solid #6b4871;padding:12px 0}.row small{display:block;font-size:14px;color:#d8c3da}.row b{font-size:21px}
+.nums{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin-top:12px}#stage .nums button{padding:0}#stage .nums [aria-pressed=true]{background:var(--or);color:var(--plum)}
+.ends{display:flex;justify-content:space-between;font-size:15px;color:#d8c3da;margin-top:6px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+@media(max-width:640px){.hero .in,.set,.know{grid-template-columns:minmax(0,1fr)}.hero .words{order:-1;font-size:15.5vw}.log li{grid-template-columns:minmax(0,1fr) auto}.log .rate{grid-column:1/-1;grid-row:2}.trends{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(6,minmax(0,1fr))}.row{grid-template-columns:repeat(3,minmax(0,1fr))}.row strong{grid-column:1/-1}}
+</style></head><body>
+<header><div class="in"><b>BET Trainer</b><nav aria-label="Bereiche"><a href="#training">Training</a><a href="#verlauf">Verlauf</a><a href="#wissen">Wissen</a></nav></div></header>
+
+<main id="v-training">
+<section class="hero band"><div class="in"><div><h1>Ausdauertraining fürs Gehirn</h1><p id="today"></p><button class="go" id="start">Einheit starten</button><button class="link" id="try">Kurz ausprobieren</button></div>
+<div class="words" role="img" aria-label="Farbwörter in falscher Farbe, wie im Stroop-Test"><span style="color:var(--b)">ROT</span><span style="color:var(--y)">GRÜN</span><span style="color:var(--r)">BLAU</span><span style="color:var(--g)">GELB</span></div></div></section>
+<section class="band"><form class="in set" id="setup">
+<fieldset><legend>Wann trainierst du?</legend><div class="opts"><label><input type="radio" name="when" id="w-pre" value="pre"><span>Vor dem Training<small>Mental vorermüdet aufs Rad</small></span></label><label><input type="radio" name="when" id="w-post" value="post"><span>Nach dem Training<small>Kopfarbeit mit müden Beinen</small></span></label></div></fieldset>
+<fieldset><legend>Wie viele Minuten?</legend><div class="opts" id="durs"></div><p class="hint" id="durhint"></p></fieldset>
+<fieldset><legend>Welche Aufgaben?</legend><div class="opts" id="tasks"></div><p class="hint" id="taskhint">Die Aufgaben wechseln sich in Blöcken von höchstens 5 Minuten ab.</p></fieldset>
+<fieldset><legend>Wie schwer?</legend><div class="opts" id="levels"></div><p class="hint" id="lvhint"></p></fieldset>
+</form></section></main>
+
+<main id="v-verlauf" hidden><section class="band"><div class="in"><h1 id="wk"></h1><p class="hint" id="wksub"></p><div class="weeks" id="weeks"></div></div></section>
+<section class="band tint"><div class="in"><h2>Trefferquote je Aufgabe</h2><p class="hint">Letzte zehn Einheiten, die neueste rechts. Höheres Niveau drückt die Quote zunächst.</p><div class="trends" id="trends"></div></div></section>
+<section class="band"><div class="in"><h2>Einheiten</h2><p class="hint" id="store"></p><ul class="log" id="log"></ul></div></section></main>
+
+<main id="v-wissen" hidden><section class="band hero"><div style="max-width:1120px;margin:auto"><h1>Warum der Kopf zuerst aufgibt</h1><p>Nach dem psychobiologischen Modell von Samuele Marcora hören wir oft nicht auf, weil die Muskeln versagen, sondern weil sich die Anstrengung nicht mehr lohnend anfühlt. Diese Wahrnehmung ist real – und trainierbar.</p></div></section>
+<section class="band"><div class="in know">
+<div><h2>Das zeigen die Studien</h2>
+<div class="fig"><span class="big">50</span><p>trainierte Radsportler in zwei kontrollierten Studien (Staiano, Marcora und Kollegen, 2023): Die BET-Gruppe fuhr länger und empfand gleiche Belastung als leichter.</p><span class="big">24</span><p>wenig aktive Frauen von 65 bis 78 Jahren, acht Wochen lang (Díaz-García, García-Calvo und Ring): Kognitive und körperliche Leistung stiegen stärker als mit Fitnesstraining allein.</p></div>
+<p>Sauerstoffaufnahme, Laktat und Herzfrequenz unterschieden sich bei den Radsportlern nicht. BET verändert, wie sich Belastung anfühlt, nicht die Fitness selbst. Beide Untersuchungen sind klein; die Ergebnisse lassen sich nicht ohne Weiteres übertragen.</p></div>
+<div><h2>So baust du es ein</h2><ul><li><b>Wann:</b> am besten in der Vorsaison oder im Winter, auf Rolle oder Ergometer. Im Sommer an Grundlagen- und Regenerationstagen.</li><li><b>Wie oft:</b> drei- bis viermal pro Woche, gekoppelt an normale Einheiten.</li><li><b>Wie lange:</b> mit etwa 10 Minuten beginnen, über mehrere Wochen auf 20 bis 30 steigern.</li><li><b>Wie schwer:</b> allmählich steigern.</li></ul></div>
+<div><h2>Für wen es sich lohnt</h2><ul><li>Lange Distanzen: Marathon, Brevet, Bikepacking</li><li>Zeitfahren, allein gegen die Uhr</li><li>Wenig Zeit: zusätzlicher Reiz ohne mehr Last für den Körper</li><li>Alle, deren Limit eher im Kopf als in den Beinen liegt</li><li>Ältere Sportler und Einsteiger</li></ul></div>
+<div><h2>Was BET nicht ist</h2><p>Kein Ersatz für körperliches Training, gesunde Ernährung und Schlaf. Und kein klassisches Mentaltraining: keine Visualisierung, kein Selbstgespräch, keine Meditation, sondern ein gezielter Ermüdungsreiz.</p><p class="hint">Quelle: Tim Farin, „Denksportaufgabe“, TOUR 12-2026, S. 90–93. Die fünf Niveaus, die Stufen der Dauer und die Vorschläge zur Steigerung sind Festlegungen dieser App, keine Studienprotokolle.</p></div>
+</div></section></main>
+
+<div id="stage" hidden role="dialog" aria-modal="true" aria-label="Trainingseinheit"><div class="top" id="top"><b id="left"></b><div class="bar"><i id="prog"></i></div><button id="pause">Pause</button></div><div id="play"></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pick=a=>a[Math.random()*a.length|0];
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const med=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return Math.round(a.length%2?a[m]:(a[m-1]+a[m])/2)};
+const pc=x=>x==null?'–':Math.round(x*100)+' %',ms=x=>x==null?'–':x+' ms';
+const T={stroop:'Stroop',pvt:'Reaktion',nback:'N-Back'},SUB={stroop:'Farbe statt Wort',pvt:'Vigilanz-Test',nback:'Arbeitsgedächtnis'};
+const D=[10,15,20,25,30],LN=['Einstieg','Leicht','Mittel','Schwer','Sehr schwer'];
+const COL=[['Rot','--r'],['Grün','--g'],['Blau','--b'],['Gelb','--y']];
+// Niveaus 1–5
+const P={stroop:[{w:3000,con:.4},{w:2500,con:.3},{w:2000,con:.25},{w:2200,con:.2,sw:.25},{w:1700,con:.2,sw:.35}],
+pvt:[{a:1500,b:5000},{a:2000,b:7000},{a:2000,b:8000,no:.2},{a:2000,b:10000,no:.25},{a:2000,b:10000,no:.35}],
+nback:[{n:2,w:3000},{n:2,w:2500},{n:2,w:2000},{n:3,w:2800},{n:3,w:2200}]};
+const SH=['<circle cx="50" cy="50" r="42"/>','<path d="M10 10h80v80H10z"/>','<path d="M50 6 96 90H4z"/>','<path d="M50 2 98 50 50 98 2 50z"/>','<path d="M36 6h28v30h30v28H64v30H36V64H6V36h30z"/>','<path d="M50 4l13 31 33 3-25 22 8 33-29-18-29 18 8-33L4 38l33-3z"/>','<path d="M8 28h84v44H8z"/>','<path d="M70 6A46 46 0 1 0 70 94 38 38 0 1 1 70 6z"/>'];
+
+/* ---------- Speicher: lokal, plus privates Konto-Dokument je Einheit ---------- */
+let log=ls.get('bet.log',[]),pend=ls.get('bet.pend',{}),col=null,seen=false;
+const keep=()=>{ls.set('bet.log',log);ls.set('bet.pend',pend)};
+const busy=new Set;
+async function flush(){if(!col||!seen)return;for(const id of Object.keys(pend)){if(busy.has(id))continue;busy.add(id);const v=pend[id],was=JSON.stringify(v);
+  try{v?await col.doc(id).set(v):await col.doc(id).delete();if(JSON.stringify(pend[id])===was)delete pend[id];else setTimeout(flush,50);keep()}catch{}busy.delete(id)}status()}
+function put(e){log=log.filter(x=>x.id!==e.id).concat(e).sort((a,b)=>a.t-b.t);pend[e.id]=e;keep();flush()}
+function del(id){log=log.filter(x=>x.id!==id);pend[id]=null;keep();flush();history_()}
+function status(){$('store').textContent=!log.length?'':col?(Object.keys(pend).length?'Noch nicht alles im Konto gesichert.':'Privat in deinem Konto gespeichert, auf allen Geräten.'):'Nur in diesem Browser gespeichert.'}
+(async()=>{try{const [db,u]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);const id=await u?.id();if(!db||!id)return;
+  col=db.collection('data/users/'+id);
+  col.onSnapshot(s=>{if(s.metadata?.fromCache)return;seen=true;const m={};s.docs.forEach(d=>{const v=d.data();if(v&&v.t&&v.sum){const i=d.id??v.id;m[i]={...v,id:i}}});
+    for(const k in pend)pend[k]?m[k]=pend[k]:delete m[k];
+    log=Object.values(m).sort((a,b)=>a.t-b.t);keep();flush();if(!document.activeElement?.matches('#log select'))history_();advise()},()=>{col=null;status()})}catch{col=null}status()})();
+
+/* ---------- Vorschlag ---------- */
+const mon=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+const avg=e=>{const a=Object.values(e.sum).map(x=>x.acc).filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y)/a.length:null};
+const full=()=>log.filter(e=>e.done);
+let cfg=Object.assign({when:'pre',tasks:['stroop','pvt','nback'],min:0,lv:0},ls.get('bet.cfg',{}));
+function sugg(){const f=full(),l=f.at(-1);let lv=1;if(l){const a=avg(l);lv=Math.max(1,Math.min(5,l.lv+(a>=.9?1:a<.65?-1:0)))}return{min:D[Math.min(4,f.length/6|0)],lv,l}}
+function advise(){const s=sugg(),wk=log.filter(e=>+mon(e.t)===+mon(Date.now())).length,min=cfg.min||s.min,lv=cfg.lv||s.lv;
+  $('today').textContent=(wk?`Diese Woche schon ${wk} von 3 bis 4 Einheiten. `:'Drei- bis viermal pro Woche, gekoppelt an dein normales Training. ')+`Jetzt dran: ${min} Minuten ${cfg.when=='pre'?'vor':'nach'} dem Training, Niveau ${lv}.`;
+  for(const e of document.querySelectorAll('[name=min]'))e.checked=+e.value===min;
+  for(const e of document.querySelectorAll('[name=lv]'))e.checked=+e.value===lv;
+  const n=full().length,i=D.indexOf(s.min);
+  $('durhint').textContent=`Vorschlag: ${s.min} Minuten.`+(i<4?` Nach ${(i+1)*6-n} weiteren vollen Einheiten ${D[i+1]}.`:'');
+  $('lvhint').textContent=`Vorschlag: Niveau ${s.lv} (${LN[s.lv-1]}). `+(s.l?`Letztes Mal ${pc(avg(s.l))} richtig auf Niveau ${s.l.lv}.`:'Ab 90 % Treffern geht es eine Stufe höher.')}
+$('durs').innerHTML=D.map(d=>`<label><input type="radio" name="min" id="d-${d}" value="${d}"><span>${d}</span></label>`).join('');
+$('tasks').innerHTML=Object.keys(T).map(k=>`<label><input type="checkbox" name="task" id="t-${k}" value="${k}"><span>${T[k]}<small>${SUB[k]}</small></span></label>`).join('');
+$('levels').innerHTML=LN.map((l,i)=>`<label><input type="radio" name="lv" id="l-${i+1}" value="${i+1}" aria-label="Niveau ${i+1}, ${l}"><span>${i+1}</span></label>`).join('');
+$('w-'+cfg.when).checked=true;for(const k of cfg.tasks)$('t-'+k).checked=true;
+$('setup').onsubmit=e=>e.preventDefault();
+$('setup').onchange=e=>{const t=e.target;if(t.name=='when')cfg.when=t.value;if(t.name=='min')cfg.min=+t.value===sugg().min?0:+t.value;if(t.name=='lv')cfg.lv=+t.value===sugg().lv?0:+t.value;
+  if(t.name=='task'){const a=Object.keys(T).filter(k=>$('t-'+k).checked);if(!a.length){t.checked=true;$('taskhint').textContent='Mindestens eine Aufgabe muss gewählt bleiben.'}else cfg.tasks=a}
+  ls.set('bet.cfg',cfg);advise()};
+
+/* ---------- Einheit ---------- */
+let S=null,R=null,raf=0,last=0,lock=null;
+const play=$('play');
+function begin(probe){const s=sugg(),min=probe?cfg.tasks.length/2:cfg.min||s.min,rounds=probe?1:Math.ceil(min/cfg.tasks.length/5),blocks=[];
+  for(let i=0;i<rounds;i++)blocks.push(...cfg.tasks);
+  S={probe,when:cfg.when,min,lv:cfg.lv||s.lv,blocks,len:min*6e4/blocks.length,i:0,el:0,bel:0,tr:[],view:'intro'};open_();intro()}
+function open_(){$('stage').hidden=false;document.body.style.overflow='hidden';navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{})}
+function close_(){cancelAnimationFrame(raf);S=R=null;$('stage').hidden=true;document.body.style.overflow='';lock?.release?.().catch(()=>{});lock=null;advise();history_();$('start').focus()}
+function hud(){const tot=S.len*S.blocks.length,l=Math.max(0,Math.ceil((tot-S.el)/1e3));$('left').textContent=`${l/60|0}:${String(l%60).padStart(2,'0')}`;$('prog').style.width=Math.min(100,S.el/tot*100)+'%'}
+const RULE={stroop:p=>`Tippe auf die Farbe, in der das Wort gedruckt ist. Was da steht, ignorierst du.${p.sw?' Ausnahme: Hat das Wort einen Rahmen, zählt das geschriebene Wort.':''}`,
+pvt:p=>`Warte, bis die orange Scheibe erscheint, und tippe dann so schnell du kannst. Nicht zu früh.${p.no?' Beim blauen Ring tippst du nicht.':''}`,
+nback:p=>`Ist dieses Symbol das gleiche wie ${p.n==2?'zwei':'drei'} Schritte zuvor? Antworte bei jedem Symbol. Die ersten ${p.n==2?'zwei':'drei'} merkst du dir nur.`};
+const KEY={stroop:'Tastatur: 1 bis 4',pvt:'Tastatur: Leertaste',nback:'Tastatur: ← gleich, → anders'};
+const pic=k=>k=='stroop'?'<div class="word" style="color:var(--b);font-size:72px">ROT</div>':k=='pvt'?'<div class="pad" style="background:none;margin:0"><div class="dot" style="width:110px"></div></div>':`<div style="display:flex;gap:14px">${[2,0,2].map(i=>`<svg viewBox="0 0 100 100" style="width:64px">${SH[i]}</svg>`).join('')}</div>`;
+function intro(){cancelAnimationFrame(raf);R=null;S.view='intro';const k=S.blocks[S.i];hud();$('top').hidden=false;$('pause').hidden=true;
+  play.innerHTML=`<div class="mid">${pic(k)}<h2>${T[k]}</h2><p>${RULE[k](P[k][S.lv-1])}</p><p style="font-size:15px;color:#d8c3da">Block ${S.i+1} von ${S.blocks.length} · ${KEY[k]}</p><div class="btns"><button class="go" id="gob">${S.bel?'Weiter':'Los'}</button><button id="quit">${S.el?'Einheit beenden':'Abbrechen'}</button></div></div>`;
+  $('gob').onclick=run;$('quit').onclick=()=>S.el>=6e4||S.probe&&S.tr.length?finish(false):close_();$('gob').focus()}
+function run(){const k=S.blocks[S.i];S.view='run';$('pause').hidden=false;R={k,p:P[k][S.lv-1],ph:'cd',t:3000,seq:[]};
+  if(k=='stroop')play.innerHTML=`<div class="mid"><div id="st"></div><div class="fb" id="fb"></div></div><div class="ans">${COL.map((c,i)=>`<button data-a="${i}">${c[0]}</button>`).join('')}</div>`;
+  if(k=='pvt')play.innerHTML='<div class="pad" data-a="0"><div id="st" style="height:min(42vw,190px)"></div><div class="fb" id="fb"></div></div>';
+  if(k=='nback')play.innerHTML='<div class="mid"><div id="st" style="height:min(48vw,230px)"></div><div class="fb" id="fb"></div></div><div class="ans"><button data-a="1">Gleich</button><button data-a="0">Anders</button></div>';
+  last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+const fb=(s,c)=>{const e=$('fb');e.textContent=s;e.style.color=c||'#fff'};
+function rec(ok,rt,x){S.tr.push({k:R.k,ok:ok?1:0,rt:rt==null?null:Math.round(rt),b:S.i,x})}
+function gap(t){R.ph='gap';R.t=t;$('st').innerHTML=''}
+function nextGap(first){R.k=='pvt'?gap(R.p.a+Math.random()*(R.p.b-R.p.a)):gap(first?300:R.k=='stroop'?450:350)}
+function show(now){const p=R.p;fb('');R.ph='stim';R.on=now;R.ans=null;
+  if(R.k=='stroop'){let w=Math.random()*4|0,c=Math.random()<p.con?w:(w+1+(Math.random()*3|0))%4;if(w==R.lw&&c==R.lc){c=(c+1)%4}R.lw=w;R.lc=c;const f=p.sw&&Math.random()<p.sw;R.right=f?w:c;R.t=p.w;
+    $('st').innerHTML=`<div class="word ${f?'fr':''}" style="color:var(${COL[c][1]})">${COL[w][0].toUpperCase()}</div>`}
+  if(R.k=='pvt'){R.no=!!p.no&&Math.random()<p.no;R.t=R.no?1200:2500;$('st').innerHTML=`<div class="dot ${R.no?'no':''}"></div>`}
+  if(R.k=='nback'){const q=R.seq,b=q[q.length-p.n];let s;if(b!=null&&Math.random()<.35)s=b;else do s=Math.random()*8|0;while(s===b);q.push(s);R.warm=b==null;R.right=+(s===b);R.t=p.w;
+    $('st').innerHTML=`<svg viewBox="0 0 100 100" role="img" aria-label="Symbol ${s+1}">${SH[s]}</svg>`;if(R.warm)fb('Merken');play.querySelectorAll('.ans button').forEach(x=>x.disabled=R.warm)}}
+function tick(now){if(!S||!R)return;const dt=Math.min(250,Math.max(0,now-last));last=now;R.t-=dt;
+  if(R.ph=='cd'){const n=Math.ceil(R.t/1e3);if(n!==R.n){R.n=n;fb(n>0?`Los in ${n}`:'')}if(R.t<=0)nextGap(true)}
+  else{S.el+=dt;S.bel+=dt;hud();
+    if(R.ph!='stim'&&S.bel>=S.len||S.bel>=S.len+3000)return endBlock();
+    if(R.ph=='gap'&&R.t<=0)show(now);
+    else if(R.ph=='stim'){if(R.k=='nback'&&now-R.on>R.p.w*.6&&!R.off){R.off=1;$('st').innerHTML=''}
+      if(R.t<=0){if(R.k=='nback'){if(!R.warm&&R.ans==null){rec(0,null,'miss');fb('Zu spät')}R.off=0;nextGap()}
+        else if(R.k=='pvt'&&R.no){rec(1,null,'no');nextGap()}else{rec(0,null,'miss');nextGap();fb('Zu spät')}}}}
+  raf=requestAnimationFrame(tick)}
+function answer(a,ts){if(!R||!S||S.view!='run'||R.ph=='cd')return;const now=performance.now(),rt=Math.max(1,(ts>0&&ts<=now&&now-ts<500?ts:now)-R.on);
+  const good='#7be3a4',bad='#ffa79f';
+  if(R.k=='pvt'){if(R.ph=='gap'){if(R.on&&now-R.on<900&&R.hit)return;rec(0,null,'early');nextGap();fb('Zu früh',bad);R.on=now;R.hit=1;return}
+    if(R.no){rec(0,null,'no');nextGap();fb('Blau: nicht tippen',bad)}else{rec(rt<=500,rt,rt>500?'lapse':'hit');nextGap();fb(Math.round(rt)+' ms',rt<=500?good:bad)}R.on=now;R.hit=1;return}
+  if(R.ph!='stim')return;
+  if(R.k=='nback'){if(R.warm||R.ans!=null)return;R.ans=a;rec(a==R.right,rt);fb(a==R.right?'Richtig':'Falsch',a==R.right?good:bad);return}
+  const ok=a==R.right;rec(ok,rt);nextGap();fb(ok?'Richtig':'Falsch',ok?good:bad)}
+function endBlock(){S.i++;S.el=S.i*S.len;S.bel=0;S.i>=S.blocks.length?finish(true):intro()}
+function pause(){if(S?.view!='run')return;intro();play.querySelector('h2').textContent='Pause: '+T[S.blocks[S.i]]}
+function stats(k){const a=S.tr.filter(t=>t.k==k);if(!a.length)return null;
+  // Vergleich erstes/letztes Drittel nur, wenn beide genug gültige Reaktionen haben
+  const v=a.filter(t=>t.rt&&(t.ok||k=='pvt')).map(t=>t.rt),n=v.length/3|0;
+  return{n:a.length,acc:a.filter(t=>t.ok).length/a.length,rt:med(v),fade:n>=5?Math.round((med(v.slice(-n))/med(v.slice(0,n))-1)*100):null}}
+function finish(done){cancelAnimationFrame(raf);R=null;const sum={};for(const k of new Set(S.blocks)){const s=stats(k);if(s)sum[k]=s}
+  if(!Object.keys(sum).length)return close_();
+  const t=Date.now();S.view='res';S.out={id:'s'+t+Math.random().toString(36).slice(2,6),t,when:S.when,lv:S.lv,plan:S.min,min:Math.round(S.el/6e3)/10,done,sum,mental:null,ride:null};
+  if(!S.probe)put(S.out);result()}
+function result(){const o=S.out;$('top').hidden=true;
+  play.innerHTML=`<div class="res"><div><h1>${S.probe?'Probelauf fertig':o.done?'Einheit geschafft':'Einheit vorzeitig beendet'}</h1><p style="margin-top:10px">${S.probe?'Wird nicht gespeichert.':`${o.min.toLocaleString('de')} Minuten auf Niveau ${o.lv}, gespeichert. `+(o.when=='pre'?'Jetzt aufs Rad: Dein Kopf ist vorermüdet, die Leistung rufst du trotzdem ab.':'Kopf und Beine haben jetzt Pause verdient.')}</p></div>
+  <div>${Object.entries(o.sum).map(([k,s])=>`<div class="row"><strong>${T[k]}</strong><span><b>${pc(s.acc)}</b><small>${k=='pvt'?'unter 500 ms':'richtig'}</small></span><span><b>${ms(s.rt)}</b><small>Reaktionszeit</small></span><span><b>${s.fade==null?'–':(s.fade>0?'+':'')+s.fade+' %'}</b><small>Zeit am Ende</small></span></div>`).join('')}<p style="font-size:15px;color:#d8c3da">„Zeit am Ende“ vergleicht das letzte mit dem ersten Drittel. Ein Plus heißt: Du wurdest langsamer.</p></div>
+  ${S.probe?'':`<div><h3 id="mq">Wie anstrengend war das für den Kopf?</h3><div class="nums" role="group" aria-labelledby="mq">${[...Array(11).keys()].map(i=>`<button data-m="${i}" aria-pressed="${o.mental===i}">${i}</button>`).join('')}</div><div class="ends"><span>gar nicht</span><span>maximal</span></div>${o.when=='pre'?'<p style="margin-top:12px;font-size:15px;color:#d8c3da">Wie hart sich die Fahrt anfühlte, trägst du danach im Verlauf ein.</p>':''}</div>`}
+  <div><button class="go" id="fin">Fertig</button></div></div>`;
+  play.querySelector('.nums')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.out={...S.out,mental:+b.dataset.m};put(S.out);play.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('fin').onclick=close_;$('stage').scrollTop=0}
+play.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&R){e.preventDefault();answer(+b.dataset.a,e.timeStamp)}});
+addEventListener('keydown',e=>{if($('stage').hidden)return;if(e.key=='Escape')return pause();
+  if(e.key=='Tab'){const f=[...$('stage').querySelectorAll('button:not(:disabled)')].filter(b=>b.offsetParent),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length]?.focus();return}
+  if(!R||e.repeat||document.activeElement==$('pause'))return;const k=e.key;let a=null;
+  if(R.k=='stroop'&&k>='1'&&k<='4')a=k-1;if(R.k=='pvt'&&k==' ')a=0;if(R.k=='nback')a=k=='ArrowLeft'?1:k=='ArrowRight'?0:null;
+  if(a!=null){e.preventDefault();answer(a,e.timeStamp)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(S&&S.view!='res')navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{})});
+$('pause').onclick=pause;$('start').onclick=()=>begin(false);$('try').onclick=()=>begin(true);
+
+/* ---------- Verlauf ---------- */
+const sel=(e,f,l)=>`<label>${l}<select id="${f}-${esc(e.id)}" data-f="${f}" data-id="${esc(e.id)}"><option value="">–</option>${[...Array(11).keys()].map(i=>`<option ${e[f]===i?'selected':''}>${i}</option>`).join('')}</select></label>`;
+function history_(){const m0=mon(Date.now()),wk=[];for(let i=7;i>=0;i--){const d=new Date(m0);d.setDate(d.getDate()-7*i);wk.push({d,n:log.filter(e=>+mon(e.t)===+d).length})}
+  const n=wk[7].n,mx=Math.max(4,...wk.map(w=>w.n));
+  $('wk').textContent=log.length?`${n} ${n==1?'Einheit':'Einheiten'} diese Woche`:'Noch keine Einheit';
+  $('wksub').textContent=!log.length?'Nach deiner ersten Einheit siehst du hier Wochen, Trefferquoten und jede Einheit einzeln.':n<3?`Noch ${3-n} bis zum Wochenziel von drei. Einheiten pro Woche, ab Montag:`:'Wochenziel erreicht. Einheiten pro Woche, ab Montag:';
+  for(const e of document.querySelectorAll('#v-verlauf section+section,#weeks'))e.hidden=!log.length,e.style.display=log.length?'':'none';
+  $('weeks').innerHTML=wk.map(w=>{const s=w.d.getDate()+'.'+(w.d.getMonth()+1)+'.';return`<div title="Woche ab ${s}: ${w.n}"><b>${w.n||''}</b><i style="height:${w.n/mx*130}px"></i><u>${s}</u></div>`}).join('');
+  $('trends').innerHTML=Object.keys(T).map(k=>{const a=log.filter(e=>e.sum[k]).slice(-10),l=a.at(-1);return`<div><h3>${T[k]}</h3>${l?`<div class="big">${pc(l.sum[k].acc)}</div><p class="hint" style="margin:0">zuletzt, bei ${ms(l.sum[k].rt)}</p><div class="trend">${a.map(e=>`<i style="height:${e.sum[k].acc*100}%" title="${new Date(e.t).toLocaleDateString('de')}: ${pc(e.sum[k].acc)}, ${ms(e.sum[k].rt)}, Niveau ${+e.lv}"></i>`).join('')}</div>`:'<p class="hint">Noch nicht trainiert</p>'}</div>`}).join('');
+  $('log').innerHTML=[...log].reverse().slice(0,100).map(e=>`<li><div><b>${new Date(e.t).toLocaleDateString('de',{weekday:'short',day:'numeric',month:'long'})}</b>, ${new Date(e.t).toLocaleTimeString('de',{hour:'2-digit',minute:'2-digit'})}<div class="hint" style="margin:0">${(+e.min).toLocaleString('de')} Min. ${e.when=='pre'?'vor':'nach'} dem Training, Niveau ${+e.lv}${e.done?'':', abgebrochen'}<br>${Object.keys(T).filter(k=>e.sum[k]).map(k=>T[k]+' '+pc(e.sum[k].acc)).join(', ')}</div></div><div class="rate">${sel(e,'mental','Kopf')}${sel(e,'ride','Fahrt')}<span class="hint" style="margin:0">Anstrengung 0–10</span></div><button data-del="${esc(e.id)}">Löschen</button></li>`).join('');status()}
+$('log').addEventListener('change',e=>{const d=e.target.dataset,x=log.find(y=>y.id===d.id);if(x)put({...x,[d.f]:e.target.value===''?null:+e.target.value})});
+$('log').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.ok)return del(b.dataset.del);b.dataset.ok=1;b.textContent='Sicher löschen?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Löschen'}},4000)});
+
+function route(){const v=['training','verlauf','wissen'].includes(location.hash.slice(1))?location.hash.slice(1):'training';for(const k of['training','verlauf','wissen'])$('v-'+k).hidden=k!=v;
+  document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+addEventListener('hashchange',route);route();advise();history_();
+// Laufende Einheit übersteht eine neue Seitenversion und kommt pausiert zurück
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+const back=d=>{if(d?.S&&!S){S=d.S;open_();S.view=='res'?result():intro()}};
+hot?.ready?hot.ready(back):back(hot?.data);
+}
+</script></body></html>
